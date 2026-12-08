@@ -1,79 +1,42 @@
-# 🌐 Portfólio Pessoal
+# Portfólio — Desenvolvedor de Software
 
-Bem-vindo ao repositório do meu **Portfólio Pessoal**! Este projeto foi desenvolvido para apresentar meus principais projetos, habilidades, certificações e formas de contato de maneira profissional, moderna e responsiva.
+Site estático (HTML, CSS e JavaScript puro), responsivo, com tema claro/escuro automático. Pronto para GitHub Pages.
 
----
-## 📸 Preview do Portfólio
-![Preview do Portfólio](./assets/Captura_de_tela.png)
-
----
-
-## 🚀 Sobre o Projeto
-
-Este portfólio foi criado com foco em **design moderno, responsividade e boa experiência do usuário**, reunindo em um só lugar tudo o que venho construindo na minha jornada como desenvolvedor.
-
-Ele conta com:
-
-* Apresentação pessoal
-* Seção "Sobre mim"
-* Filtro de projetos por categoria
-* Galeria de certificados
-* Área de contato organizada
-* Design responsivo para desktop e mobile
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-* ✅ HTML5
-* ✅ CSS3
-* ✅ JavaScript
-
----
-
-## 📂 Estrutura do Projeto
+## Estrutura
 
 ```
-Portfolio_Pessoal-main
-│
-├── assets/        # Imagens e ícones
-├── css/           # Estilos do site
-├── js/            # Funcionalidades em JavaScript
-├── index.html     # Página principal
-└── README.md      # Documentação do projeto
+index.html              → Home: resumo, projetos, sobre, currículo e contato
+curriculo.html          → Currículo online + visualização e download do PDF
+assets/css/style.css    → Estilos (cores em :root no topo do arquivo)
+assets/js/main.js       → Menu mobile, tema, animações e copiar e-mail
+assets/cv/curriculo.pdf → Currículo para download
+assets/cv/curriculo-fonte.html → Fonte do PDF (edite e imprima como PDF)
+.nojekyll               → Faz o GitHub Pages servir os arquivos como estão
 ```
 
----
+## Personalize (buscar e substituir em todos os arquivos)
 
-## 💻 Como Executar o Projeto
+| Procure               | Troque por                    |
+|-----------------------|-------------------------------|
+| `Seu Nome`            | seu nome                      |
+| `seu.nome` / `seu<span>.</span>nome` | logo no topo   |
+| `seuemail@exemplo.com`| seu e-mail                    |
+| `seu-usuario`         | seu usuário do GitHub         |
 
-1. Clone este repositório:
+Revise também as descrições e tecnologias dos projetos (KAVII, Horta Delivery, APUF)
+em `index.html` e `curriculo.html`, e os dados de experiência/formação.
 
-```bash
-git clone https://github.com/seu-usuario/seu-repositorio.git
-```
+## Atualizar o PDF do currículo
 
-2. Abra o arquivo `index.html` no navegador.
+1. Edite `assets/cv/curriculo-fonte.html`.
+2. Abra no navegador → Imprimir → "Salvar como PDF" (A4, sem cabeçalhos/rodapés).
+3. Salve como `assets/cv/curriculo.pdf`.
 
-Pronto! ✅ O portfólio já estará funcionando.
+Ou substitua o PDF pelo seu currículo atual com o mesmo nome.
 
----
+## Publicar no GitHub Pages
 
-## 🎯 Funcionalidades
-
-* Filtro de projetos por categoria
-* Layout totalmente responsivo
-* Animações suaves
-* Organização por seções
-* Cards interativos
-
----
-
-
-## 📌 Status do Projeto
-
-✅ Concluído e em constante evolução.
-
----
-
-Se você gostou do projeto, deixe uma ⭐ no repositório! 🚀
+1. Crie um repositório (para o endereço `https://seu-usuario.github.io`, nomeie como `seu-usuario.github.io`).
+2. Envie os arquivos desta pasta para a branch `main`.
+3. Em **Settings → Pages**, escolha *Deploy from a branch* → `main` / `/ (root)`.
+4. Em alguns minutos o site estará no ar.

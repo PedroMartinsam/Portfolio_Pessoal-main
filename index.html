@@ -1,175 +1,246 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pedro Martins | Desenvolvedor Full-Stack</title>
-  <meta name="description" content="Portfólio de Pedro Martins — Desenvolvedor Full-Stack em formação, com foco em Front-end (HTML, CSS, JavaScript, React, Next.js)." />
-  <meta name="keywords" content="Pedro Martins, Desenvolvedor Front-end, Portfólio, HTML, CSS, JavaScript, React, Next.js" />
-  <meta name="author" content="Pedro Emmanuel Amaral Martins" />
-  <meta property="og:title" content="Pedro Martins | Desenvolvedor Full-Stack" />
-  <meta property="og:description" content="Confira meus projetos em Front-end e Full-Stack. HTML, CSS, JavaScript, React e Next.js." />
-  <link rel="icon" href="./assets/perfil.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seu Nome — Desenvolvedor de Software</title>
+  <meta name="description" content="Portfólio de Seu Nome, desenvolvedor de software com foco em desenvolvimento web e sistemas corporativos.">
+  <meta property="og:title" content="Seu Nome — Desenvolvedor de Software">
+  <meta property="og:description" content="Desenvolvimento web e sistemas corporativos.">
+  <meta name="theme-color" content="#f6f6f3">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315171c'/><text x='16' y='21.5' font-family='monospace' font-size='15' font-weight='700' fill='%237fb0da' text-anchor='middle'>&lt;/&gt;</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css" />
-</head>
-
-<body>
-  <div class="site">
-    <!-- HEADER / NAV -->
-    <header class="site-header" role="banner">
-      <div class="container header-inner">
-        <a href="index.html" class="brand" aria-label="Ir para o início">
-          <img src="./assets/perfil.png" alt="Foto de Pedro Martins" class="brand-img" />
-          <span class="brand-name">Pedro Martins</span>
-        </a>
-
-        <button id="btn-menu" class="btn-menu" aria-expanded="false" aria-controls="primary-navigation" aria-label="Abrir menu">
-          <span class="hamburger"></span>
-        </button>
-
-        <nav id="primary-navigation" class="nav" role="navigation" aria-label="Menu principal">
-          <ul class="nav-list">
-            <li><a href="#sobre-mim">Sobre</a></li>
-            <li><a href="projetos.html">Projetos</a></li>
-            <li><a href="certificados.html">Certificados</a></li>
-            <li><a href="#contatos">Contato</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <!-- HERO / APRESENTAÇÃO -->
-    <section id="home" class="hero" role="region" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <p class="eyebrow">Olá, eu sou</p>
-          <h1 id="hero-title" class="hero-title">Pedro Emmanuel <span class="accent">Amaral Martins</span></h1>
-          <p class="hero-subtitle">Desenvolvedor Full-Stack | foco em Front-end — HTML, CSS, JavaScript, React e Next.js</p>
-
-          <div class="hero-actions">
-            <a class="btn-primary" href="projetos.html">Ver projetos</a>
-            <a class="btn-outline" href="https://github.com/PedroMartinsam" target="_blank" rel="noopener">GitHub</a>
-          </div>
-
-          <div class="skills-strip" aria-hidden="true">
-            <div class="skills-track">
-              <img src="./assets/HTML.svg" alt="HTML" title="HTML">
-              <img src="./assets/CSS.svg" alt="CSS" title="CSS">
-              <img src="./assets/JS.svg" alt="JavaScript" title="JavaScript">
-              <img src="./assets/Git.svg" alt="Git" title="Git">
-              <img src="./assets/HTML.svg" alt="HTML" title="HTML">
-              <img src="./assets/CSS.svg" alt="CSS" title="CSS">
-              <img src="./assets/HTML.svg" alt="HTML" title="HTML">
-              <img src="./assets/CSS.svg" alt="CSS" title="CSS">
-              <img src="./assets/JS.svg" alt="JavaScript" title="JavaScript">
-              <img src="./assets/Git.svg" alt="Git" title="Git">
-              <img src="./assets/HTML.svg" alt="HTML" title="HTML">
-              <img src="./assets/CSS.svg" alt="CSS" title="CSS">
-              
-            </div>
-          </div>
-        </div>
-
-        <figure class="hero-figure" aria-hidden="false">
-          <img src="./assets/perfil.png" alt="Foto de Pedro Martins" class="hero-figure-img" loading="lazy">
-        </figure>
-      </div>
-    </section>
-
-    <!-- SOBRE -->
-    <section id="sobre-mim" class="section" aria-labelledby="sobre-title">
-      <div class="container">
-        <h2 id="sobre-title" class="section-title">Sobre mim</h2>
-        <p class="lead">
-          Sou desenvolvedor Full-Stack em formação com foco em Front-end. Trabalho com HTML, CSS, JavaScript, React, Next.js e Git/GitHub.
-          Tenho 22 anos, moro em Fernandópolis-SP e curso Análise e Desenvolvimento de Sistemas.
-        </p>
-        <p>
-          Desenvolvo projetos próprios e sistemas web buscando evolução contínua, código de qualidade e boas práticas. Estou aberto a oportunidades de
-          estágio, freelas e projetos colaborativos.
-        </p>
-      </div>
-    </section>
-
-    
-
-   
-
-    <!-- CONTATO / FOOTER -->
-    <footer class="site-footer" id="contatos" aria-labelledby="contato-title">
-      <div class="container">
-        <h2 id="contato-title" class="section-title">Entre em contato</h2>
-
-        <div class="apresentacao_meus_contatos">
-          <a class="contact-card" href="mailto:pedromartinsam@gmail.com">
-            <img src="./assets/email.svg" alt="" aria-hidden="true">
-            <h3>E-mail</h3>
-          </a>
-
-          <a class="contact-card" href="https://api.whatsapp.com/send?phone=5517991324217" target="_blank" rel="noopener">
-            <img src="./assets/telefone.svg" alt="" aria-hidden="true">
-            <h3>WhatsApp</h3>
-            
-          </a>
-
-          <a class="contact-card" href="https://www.linkedin.com/in/pedro-martins-a8986539b/" target="_blank" rel="noopener">
-            <img src="./assets/linkedin.svg" alt="" aria-hidden="true">
-            <h3>LinkedIn</h3>
-          
-          </a>
-
-          <a class="contact-card" href="https://github.com/PedroMartinsam" target="_blank" rel="noopener">
-            <img src="./assets/github.svg" alt="" aria-hidden="true">
-            <h3>GitHub</h3>
-           
-          </a>
-        </div>
-
-        <div class="footer-bottom">
-          <p>© <span id="ano-atual"></span> Pedro Martins — Desenvolvedor Full-Stack. Todos os direitos reservados.</p>
-        </div>
-      </div>
-    </footer>
-  </div>
-
-  <!-- SCRIPTS -->
-  <script src="./filtro.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
   <script>
-    // small script to set current year in footer and enable smooth scroll for internal links
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('ano-atual').textContent = new Date().getFullYear();
-
-      // smooth scroll for all internal anchor links
-      document.querySelectorAll('a[href^="#"]').forEach(a => {
-        a.addEventListener('click', function (e) {
-          const href = this.getAttribute('href');
-          if (href.length > 1) {
-            e.preventDefault();
-            document.querySelector(href).scrollIntoView({ behavior: 'smooth', block: 'start' });
-            // close mobile menu after click (if open)
-            const nav = document.getElementById('primary-navigation');
-            const btn = document.getElementById('btn-menu');
-            if (nav.classList.contains('nav-open')) {
-              nav.classList.remove('nav-open');
-              btn.setAttribute('aria-expanded', 'false');
-            }
-          }
-        });
-      });
-
-      // mobile menu toggle
-      const btnMenu = document.getElementById('btn-menu');
-      const nav = document.getElementById('primary-navigation');
-      btnMenu.addEventListener('click', () => {
-        const open = nav.classList.toggle('nav-open');
-        btnMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
+    // Aplica o tema antes de pintar a página (evita "piscar").
+    (function(){try{var t=localStorage.getItem("theme");}catch(e){}
+    document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();
   </script>
-</body>
+</head>
+<body>
 
+  <!-- ===================== NAVEGAÇÃO ===================== -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="#inicio" class="nav__logo">seu<span>.</span>nome</a>
+      <nav aria-label="Principal" style="display:flex;align-items:center;gap:10px">
+        <ul class="nav__links">
+          <li><a href="#projetos">Projetos</a></li>
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="curriculo.html">Currículo</a></li>
+          <li><a href="#contato">Contato</a></li>
+          <li>
+            <button class="icon-btn" data-theme-toggle aria-label="Alternar tema claro/escuro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </button>
+          </li>
+        </ul>
+        <button class="icon-btn nav__toggle" aria-label="Abrir menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HOME / RESUMO ===================== -->
+    <section id="inicio" class="hero">
+      <div class="container">
+        <p class="eyebrow reveal">// desenvolvedor de software</p>
+        <h1 class="reveal">Olá, sou Seu Nome. <span class="muted">Construo sistemas web que resolvem problemas reais.</span></h1>
+        <p class="lead reveal">
+          Desenvolvedor de software com foco em aplicações web e sistemas corporativos.
+          Trabalho do back-end à interface, com atenção a código limpo, regras de negócio
+          bem modeladas e soluções fáceis de manter.
+        </p>
+        <div class="btn-row reveal">
+          <a href="#projetos" class="btn btn--primary">Ver projetos
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="assets/cv/curriculo.pdf" class="btn btn--ghost" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Baixar currículo
+          </a>
+        </div>
+
+        <div class="stats reveal">
+          <div class="stat"><strong>Desenvolvimento web</strong><span>Front-end e back-end</span></div>
+          <div class="stat"><strong>Sistemas corporativos</strong><span>Processos, cadastros e relatórios</span></div>
+          <div class="stat"><strong>Banco de dados</strong><span>Modelagem e consultas SQL</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROJETOS ===================== -->
+    <section id="projetos" class="section">
+      <div class="container">
+        <div class="section__head reveal">
+          <div>
+            <span class="section__num">01 — projetos</span>
+            <h2>Projetos em destaque</h2>
+          </div>
+          <p>Uma seleção de trabalhos que mostram como penso, organizo e entrego software.</p>
+        </div>
+
+        <div class="projects">
+          <!-- KAVII -->
+          <article class="card reveal">
+            <div class="card__top">
+              <div class="card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              </div>
+              <span class="card__tag">sistema web</span>
+            </div>
+            <h3>KAVII</h3>
+            <p>Sistema web para gestão de processos internos, com cadastros, controle de usuários e painel de acompanhamento.</p>
+            <ul class="tags">
+              <li>JavaScript</li><li>Node.js</li><li>PostgreSQL</li><li>HTML/CSS</li>
+            </ul>
+            <a class="card__link" href="https://github.com/seu-usuario/kavii" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              Ver no GitHub
+            </a>
+          </article>
+
+          <!-- Horta Delivery -->
+          <article class="card reveal">
+            <div class="card__top">
+              <div class="card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+              </div>
+              <span class="card__tag">e-commerce</span>
+            </div>
+            <h3>Horta Delivery</h3>
+            <p>Plataforma de pedidos e entrega de hortaliças e produtos frescos, com catálogo, carrinho e gestão de pedidos.</p>
+            <ul class="tags">
+              <li>PHP</li><li>MySQL</li><li>JavaScript</li><li>HTML/CSS</li>
+            </ul>
+            <a class="card__link" href="https://github.com/seu-usuario/horta-delivery" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              Ver no GitHub
+            </a>
+          </article>
+
+          <!-- APUF -->
+          <article class="card reveal">
+            <div class="card__top">
+              <div class="card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-7 10 7"/></svg>
+              </div>
+              <span class="card__tag">sistema corporativo</span>
+            </div>
+            <h3>APUF</h3>
+            <p>Sistema corporativo para organização administrativa, com controle de cadastros, permissões e geração de relatórios.</p>
+            <ul class="tags">
+              <li>Java</li><li>Spring Boot</li><li>MySQL</li><li>REST API</li>
+            </ul>
+            <a class="card__link" href="https://github.com/seu-usuario/apuf" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              Ver no GitHub
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SOBRE ===================== -->
+    <section id="sobre" class="section">
+      <div class="container">
+        <div class="section__head reveal">
+          <div>
+            <span class="section__num">02 — sobre</span>
+            <h2>Sobre mim</h2>
+          </div>
+        </div>
+
+        <div class="about">
+          <div class="reveal">
+            <p>
+              Sou desenvolvedor de software e gosto de transformar processos do dia a dia em
+              sistemas simples de usar. Meu foco está no desenvolvimento web e em sistemas
+              corporativos: aplicações que organizam informações, automatizam tarefas e ajudam
+              equipes a trabalhar melhor.
+            </p>
+            <p>
+              Valorizo código organizado, boa comunicação com quem vai usar o sistema e entregas
+              constantes. Estou sempre estudando novas ferramentas, mas acredito que o principal
+              é entender bem o problema antes de escolher a tecnologia.
+            </p>
+            <p>
+              Fora do código, gosto de aprender coisas novas e de compartilhar o que sei com outras pessoas.
+            </p>
+          </div>
+
+          <aside class="about__aside reveal">
+            <h3>Tecnologias</h3>
+            <ul>
+              <li>Front-end <span>HTML, CSS, JavaScript</span></li>
+              <li>Back-end <span>Node.js, PHP, Java</span></li>
+              <li>Banco de dados <span>MySQL, PostgreSQL</span></li>
+              <li>Ferramentas <span>Git, GitHub, Docker</span></li>
+            </ul>
+            <h3>Interesses</h3>
+            <ul>
+              <li>Arquitetura de software</li>
+              <li>APIs e integrações</li>
+              <li>Experiência do usuário</li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CURRÍCULO ===================== -->
+    <section id="curriculo" class="section">
+      <div class="container">
+        <div class="cv-cta reveal">
+          <div>
+            <span class="section__num">03 — currículo</span>
+            <h2>Currículo completo</h2>
+            <p>Experiência, formação e competências em uma página.</p>
+          </div>
+          <div class="btn-row">
+            <a href="curriculo.html" class="btn btn--ghost">Ver online</a>
+            <a href="assets/cv/curriculo.pdf" class="btn btn--primary" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              Baixar PDF
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONTATO ===================== -->
+    <section id="contato" class="section contact">
+      <div class="container reveal">
+        <span class="section__num">04 — contato</span>
+        <h2>Vamos conversar?</h2>
+        <p>Estou aberto a oportunidades, projetos e trocas de ideias. A forma mais rápida de falar comigo é por e-mail.</p>
+        <div class="btn-row">
+          <a href="mailto:seuemail@exemplo.com" class="btn btn--primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+            seuemail@exemplo.com
+          </a>
+          <a href="https://github.com/seu-usuario" class="btn btn--ghost" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+            github.com/seu-usuario
+          </a>
+          <button class="btn btn--ghost" data-copy="seuemail@exemplo.com" type="button">Copiar e-mail</button>
+        </div>
+        <p class="copy-hint" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>© <span data-year></span> Seu Nome</span>
+      <span>Feito com HTML, CSS e JavaScript.</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
 </html>
