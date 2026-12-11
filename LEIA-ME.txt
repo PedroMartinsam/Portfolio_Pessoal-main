@@ -1,0 +1,40 @@
+# Portfólio Pedro Martins — versão atualizada
+
+## O que foi alterado
+- Menu sem seção/página de currículo.
+- Link "Certificados" abre `certificados.html`, uma página separada.
+- Galeria responsiva com busca e filtro.
+- Painel administrativo unificado em `admin.html`, com abas para certificados e projetos.
+- Upload de imagem e PDF pelo Supabase Storage.
+- Os visitantes veem somente certificados publicados.
+- Certificados podem conter módulos com vários itens, cada um com imagem própria e PDF opcional.
+- A estrutura dos módulos usa `certificado_modulos` e `certificado_modulo_itens`, vinculadas a `certificados`.
+
+## Estrutura
+- `index.html`
+- `certificados.html`
+- `assets/css/certificados.css`
+- `assets/js/certificados.js`
+- `supabase-setup.sql`
+
+O projeto original já referencia `assets/css/style.css` e `assets/js/main.js`; mantenha esses dois arquivos originais na mesma estrutura.
+
+## Configuração necessária do Supabase
+A área administrativa não deve usar uma senha fixa no JavaScript. O número 4215 informado é curto e não foi gravado no código, pois qualquer visitante poderia encontrá-lo. Use uma senha forte na conta de administrador do Supabase.
+
+1. Crie um projeto no Supabase.
+2. Em Authentication > Users, crie um usuário administrador com seu e-mail e uma senha forte. Desative o cadastro público de usuários.
+3. Confira no Supabase a tabela, as colunas e as políticas RLS que já estão em uso. O módulo existente de certificados usa a tabela `certificados` e colunas em português, enquanto `supabase-setup.sql` descreve `certificates` e colunas em inglês. Não execute esse SQL sem reconciliar a diferença com o schema ativo.
+4. Confirme que as tabelas `certificados`, `certificado_modulos` e `certificado_modulo_itens`, além do bucket `certificados`, permitem leitura pública conforme desejado e restringem inserção, edição, exclusão e upload ao UUID do administrador.
+5. Em Project Settings > API, confira a Project URL e a chave pública já configuradas em `assets/js/admin.js`, `assets/js/certificados.js` e `assets/js/projetos.js`. Nunca use uma chave `service_role` no navegador.
+6. Para projetos, confira também a tabela `projetos`, o bucket `projetos` e suas políticas RLS antes de executar `supabase-projetos-setup.sql`.
+7. Publique os arquivos no mesmo repositório do GitHub Pages e acesse `admin.html`.
+
+A chave anon/public pode ficar no front-end porque as permissões são controladas pelas políticas RLS. Nunca coloque a `service_role` key no site.
+
+## Importante
+- A senha 4215 não é usada como senha final porque é fraca e não oferece proteção adequada.
+- O formulário só fará upload e persistirá dados depois da configuração do Supabase.
+- A página pública não exibirá certificados de exemplo inventados. Cadastre os certificados reais pela área administrativa.
+- Os links de currículo foram removidos conforme solicitado.
+- Confira os links de repositórios e os textos dos projetos antes de publicar, especialmente se os repositórios mudaram.

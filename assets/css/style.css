@@ -233,3 +233,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   body { background: #fff; color: #000; font-size: 12pt; }
   .resume { padding: 0; }
 }
+
+
+/* --- Projetos carregados pelo Supabase --- */
+.project-card { overflow: hidden; }
+.project-cover { width: calc(100% + 56px); max-width: none; height: 190px; margin: -28px -28px 22px; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
+.project-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: auto; }
+.project-links .card__link { margin-top: 0; }
+#project-cancel[hidden] { display: none; }

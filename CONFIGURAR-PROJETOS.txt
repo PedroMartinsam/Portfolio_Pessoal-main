@@ -1,0 +1,12 @@
+CONFIGURAÇÃO DOS PROJETOS
+
+1. No Supabase, mantenha o usuário administrador criado em Authentication > Users.
+2. Confira as políticas RLS da tabela public.projetos e do bucket projetos. As operações de escrita devem estar limitadas ao UUID desse administrador; a leitura pública deve permitir somente projetos ativos.
+3. Crie o bucket público projetos caso ainda não exista.
+4. Acesse admin.html, entre com o e-mail e a senha da conta de administrador e use a aba Projetos.
+
+O painel grava projetos na tabela public.projetos e imagens no bucket projetos. A página inicial exibe automaticamente os projetos ativos, ordenados pelo campo ordem; o destaque controla a identificação visual do card.
+
+O arquivo supabase-projetos-setup.sql documenta as colunas e políticas previstas para o schema original deste projeto. Antes de executá-lo, confirme que as colunas e políticas no projeto Supabase correspondem às definições atuais. Não execute alterações de schema sem essa verificação.
+
+A chave sb_publishable_ usada pelo site é pública. Nunca coloque uma chave sb_secret_ ou service_role no HTML ou JavaScript.

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Certificados e cursos de Pedro Martins, desenvolvedor de software.">
+  <meta name="theme-color" content="#f6f6f3">
+  <title>Certificados — Pedro Martins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/certificados.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html#inicio" class="nav__logo">pedro<span>.</span>dev</a>
+      <nav aria-label="Principal">
+        <ul class="nav__links">
+          <li><a href="index.html#projetos">Projetos</a></li>
+          <li><a href="index.html#sobre">Sobre</a></li>
+          <li><a href="certificados.html" aria-current="page">Certificados</a></li>
+          <li><a href="index.html#contato">Contato</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cert-page">
+    <section class="cert-hero">
+      <div class="container">
+        <p class="eyebrow">// formação contínua</p>
+        <h1>Certificados <span class="muted">e aprendizados.</span></h1>
+        <p class="lead">Cursos, formações e conhecimentos que fazem parte da minha evolução profissional.</p>
+        <div class="cert-toolbar">
+          <input id="cert-search" type="search" placeholder="Buscar certificado..." aria-label="Buscar certificado">
+          <select id="cert-filter" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div id="cert-status" class="cert-status" role="status">Carregando certificados...</div>
+        <div id="cert-grid" class="cert-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>© <span id="year"></span> Pedro Martins</span>
+      <a href="index.html">Voltar ao portfólio</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/certificados.js"></script>
+</body>
+</html>

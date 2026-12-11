@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painel administrativo do portfólio de Pedro Martins.">
+  <meta name="theme-color" content="#f6f6f3">
+  <title>Admin — Pedro Martins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin-page">
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="nav__logo">Pedro<span>.</span>dev</a>
+      <a href="index.html" class="admin-back-link">Voltar ao portfólio</a>
+    </div>
+  </header>
+
+  <main class="admin-shell container">
+    <section id="admin-login" class="admin-login">
+      <p class="section__num">área restrita</p>
+      <h1>Painel Administrativo</h1>
+      <p class="admin-intro">Entre com a conta de administrador para gerenciar o conteúdo do portfólio.</p>
+      <form id="admin-login-form" class="admin-card">
+        <label for="admin-email">E-mail</label>
+        <input id="admin-email" type="email" autocomplete="username" required>
+        <label for="admin-password">Senha</label>
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+        <button class="btn btn--primary" type="submit">Entrar</button>
+        <p id="admin-login-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="admin-panel" class="admin-panel" hidden>
+      <div class="admin-heading">
+        <div>
+          <p class="section__num">conteúdo do portfólio</p>
+          <h1>Painel Administrativo</h1>
+          <p class="admin-user">Conectado como <strong id="admin-user-email"></strong></p>
+        </div>
+        <button class="btn btn--ghost" id="admin-logout" type="button">Sair</button>
+      </div>
+
+      <p id="admin-panel-message" class="form-message" role="status" aria-live="polite"></p>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Módulos administrativos">
+        <button class="admin-tab active" id="tab-certificados" type="button" role="tab"
+          data-admin-tab="certificados" aria-controls="section-certificados" aria-selected="true">
+          Certificados
+        </button>
+        <button class="admin-tab" id="tab-projetos" type="button" role="tab"
+          data-admin-tab="projetos" aria-controls="section-projetos" aria-selected="false">
+          Projetos
+        </button>
+      </nav>
+
+      <section id="section-certificados" class="admin-module" data-admin-section="certificados"
+        role="tabpanel" aria-labelledby="tab-certificados" hidden>
+        <div class="module-heading">
+          <div>
+            <p class="section__num">gerenciamento</p>
+            <h2>Certificados</h2>
+          </div>
+        </div>
+        <form id="cert-form" class="admin-card">
+          <h3 id="form-title">Adicionar certificado</h3>
+          <input id="cert-id" type="hidden">
+          <div class="admin-fields">
+            <label>Nome do certificado<input id="cert-title" maxlength="120" required></label>
+            <label>Instituição<input id="cert-institution" maxlength="120"></label>
+            <label>Categoria<input id="cert-category" maxlength="60" placeholder="Ex.: Desenvolvimento, Dados, IA"></label>
+            <label>Carga horária<input id="cert-hours" maxlength="40" placeholder="Ex.: 40 horas"></label>
+            <label class="wide">Descrição<textarea id="cert-description" rows="3" maxlength="500"></textarea></label>
+            <label>Imagem do certificado<input id="cert-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label>Arquivo PDF (opcional)<input id="cert-pdf" type="file" accept="application/pdf"></label>
+          </div>
+          <div class="admin-actions">
+            <button class="btn btn--primary" type="submit">Salvar certificado</button>
+            <button class="btn btn--ghost" id="cert-cancel" type="button">Cancelar edição</button>
+          </div>
+          <p class="form-message" id="cert-message" role="status" aria-live="polite"></p>
+          <div id="admin-list" class="admin-list"></div>
+        </form>
+      </section>
+
+      <section id="section-projetos" class="admin-module" data-admin-section="projetos"
+        role="tabpanel" aria-labelledby="tab-projetos" hidden>
+        <div class="module-heading">
+          <div>
+            <p class="section__num">gerenciamento</p>
+            <h2>Projetos</h2>
+          </div>
+        </div>
+        <form id="project-form" class="admin-card">
+          <h3 id="project-form-title">Adicionar projeto</h3>
+          <input id="project-id" type="hidden">
+          <div class="admin-fields">
+            <label>Nome do projeto<input id="project-title" maxlength="160" required></label>
+            <label>Descrição breve<input id="project-summary" maxlength="300" required></label>
+            <label class="wide">Descrição completa<textarea id="project-description" rows="4"></textarea></label>
+            <label class="wide">Problema que resolve<textarea id="project-problem" rows="3"></textarea></label>
+            <label class="wide">Funcionalidades<textarea id="project-features" rows="3" placeholder="Descreva as funcionalidades"></textarea></label>
+            <label class="wide">Tecnologias utilizadas<input id="project-technologies" placeholder="Separe por vírgula"></label>
+            <label>Imagem de capa<input id="project-cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <label>Galeria de imagens<input id="project-gallery" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+            <div class="wide">
+              <p class="field-label">Imagens atuais da galeria</p>
+              <div id="project-gallery-current" class="gallery-preview"></div>
+            </div>
+            <label>Link do GitHub<input id="project-github" type="url" placeholder="https://github.com/..."></label>
+            <label>Link da demonstração<input id="project-demo" type="url" placeholder="https://..."></label>
+            <label>Ordem de exibição<input id="project-order" type="number" step="1" value="0"></label>
+            <div class="admin-checkboxes">
+              <label><input id="project-featured" type="checkbox"> Projeto em destaque</label>
+              <label><input id="project-active" type="checkbox" checked> Projeto ativo</label>
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button class="btn btn--primary" type="submit">Salvar projeto</button>
+            <button class="btn btn--ghost" id="project-cancel" type="button">Cancelar edição</button>
+          </div>
+          <p class="form-message" id="project-message" role="status" aria-live="polite"></p>
+          <div id="project-list" class="admin-list"></div>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><span>© <span data-year></span> Pedro Martins</span></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

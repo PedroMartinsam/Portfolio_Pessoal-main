@@ -1,0 +1,298 @@
+.admin-page [hidden] {
+  display: none !important;
+}
+
+.admin-shell {
+  min-height: calc(100vh - 150px);
+  padding-top: 72px;
+  padding-bottom: 96px;
+}
+
+.admin-login {
+  width: min(100%, 520px);
+  margin: 4vh auto 0;
+}
+
+.admin-login h1,
+.admin-heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+.admin-intro,
+.admin-user {
+  color: var(--muted);
+}
+
+.admin-card {
+  margin-top: 28px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.admin-card h3 {
+  margin: 0 0 20px;
+  font-size: 1.25rem;
+}
+
+.admin-card > label,
+.admin-fields > label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 500;
+}
+
+.admin-card input:not([type="checkbox"]),
+.admin-card textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.admin-card input:focus,
+.admin-card textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.admin-login .admin-card {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-login .admin-card .btn {
+  justify-content: center;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.admin-card textarea {
+  resize: vertical;
+}
+
+.admin-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.admin-heading .btn,
+.admin-actions .btn,
+.row-actions .btn,
+.gallery-item .btn {
+  cursor: pointer;
+}
+
+.admin-user {
+  margin: 10px 0 0;
+}
+
+.admin-user strong {
+  color: var(--text);
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0 32px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-tab {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-tab:hover,
+.admin-tab.active {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.module-heading {
+  margin-bottom: 20px;
+}
+
+.module-heading h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-fields .wide {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  margin: 0 0 8px;
+  font-size: .92rem;
+  font-weight: 500;
+}
+
+.admin-checkboxes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-self: end;
+}
+
+.admin-checkboxes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .92rem;
+}
+
+.admin-checkboxes input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.form-message {
+  min-height: 1.4em;
+  color: var(--muted);
+}
+
+.form-message.is-error {
+  color: #b42318;
+}
+
+.form-message.is-success {
+  color: #16803c;
+}
+
+.admin-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+}
+
+.admin-row small {
+  color: var(--muted);
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.row-actions .btn,
+.gallery-item .btn {
+  padding: 8px 12px;
+  font-size: .87rem;
+}
+
+.admin-empty {
+  color: var(--muted);
+}
+
+.gallery-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.gallery-item {
+  width: min(160px, 100%);
+  display: grid;
+  gap: 6px;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 110px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.admin-back-link {
+  font-size: .92rem;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .admin-shell {
+    padding-top: 44px;
+    padding-bottom: 64px;
+  }
+
+  .admin-heading {
+    align-items: flex-start;
+  }
+
+  .admin-heading .btn {
+    padding: 9px 13px;
+  }
+
+  .admin-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-fields .wide {
+    grid-column: auto;
+  }
+
+  .admin-checkboxes {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .row-actions {
+    width: 100%;
+  }
+}
