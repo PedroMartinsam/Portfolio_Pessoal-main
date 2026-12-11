@@ -1,46 +1,96 @@
-# Portfólio — Desenvolvedor de Software
+# 👨‍💻 Pedro Martins | Desenvolvedor de Software
 
-Site estático (HTML, CSS e JavaScript puro), responsivo, com tema claro/escuro automático. Pronto para GitHub Pages.
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Em%20constante%20evolu%C3%A7%C3%A3o-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Portfolio-Online-success?style=for-the-badge" />
+</p>
 
-## Estrutura
+## 🚀 Sobre o projeto
 
+Este é meu portfólio pessoal, desenvolvido para apresentar minha trajetória na área de tecnologia, projetos desenvolvidos, conhecimentos técnicos e certificados.
+
+O objetivo é demonstrar minhas habilidades em desenvolvimento de software, criação de aplicações web, integração com banco de dados e construção de soluções que resolvem problemas reais.
+
+🌐 **Acesse meu portfólio:**  
+https://pedromartinsam.github.io/Portfolio_Pessoal-main/
+
+## 🛠️ Tecnologias utilizadas
+
+- **HTML5** – Estrutura das páginas.
+- **CSS3** – Estilização, responsividade e interface.
+- **JavaScript** – Interatividade e funcionalidades.
+- **Supabase** – Banco de dados, autenticação e armazenamento de arquivos.
+- **Git e GitHub** – Versionamento e hospedagem.
+
+## ✨ Funcionalidades
+
+### 🌎 Área pública
+- Apresentação profissional.
+- Listagem dinâmica de projetos.
+- Visualização detalhada dos projetos em modal.
+- Exibição de tecnologias e funcionalidades de cada projeto.
+- Links para GitHub e demonstrações.
+- Catálogo de certificados.
+- Visualização de certificados e módulos.
+- Exibição de imagens e documentos PDF.
+
+### 🔐 Painel administrativo
+- Autenticação de administrador.
+- Gerenciamento de projetos.
+- Cadastro, edição e exclusão de projetos.
+- Upload de imagens e galerias.
+- Gerenciamento de certificados.
+- Organização de certificados por módulos.
+- Upload de imagens e arquivos PDF.
+- Integração com Supabase para persistência dos dados.
+
+## 🗄️ Banco de dados e infraestrutura
+
+O projeto utiliza o Supabase para:
+
+- PostgreSQL para armazenamento dos dados.
+- Supabase Auth para autenticação.
+- Supabase Storage para armazenamento de imagens e documentos.
+- Row Level Security (RLS) para controle de permissões de acesso.
+
+## 📂 Estrutura do projeto
+
+```text
+Portfolio_Pessoal-main/
+│
+├── assets/
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── admin.css
+│   │   ├── projetos.css
+│   │   └── certificados.css
+│   │
+│   └── js/
+│       ├── admin.js
+│       ├── projetos.js
+│       └── certificados.js
+│
+├── index.html
+├── admin.html
+├── certificados.html
+├── README.md
+└── arquivos de configuração do Supabase
 ```
-index.html              → Home: resumo, projetos, sobre, currículo e contato
-curriculo.html          → Currículo online + visualização e download do PDF
-assets/css/style.css    → Estilos (cores em :root no topo do arquivo)
-assets/js/main.js       → Menu mobile, tema, animações e copiar e-mail
-assets/cv/curriculo.pdf → Currículo para download
-assets/cv/curriculo-fonte.html → Fonte do PDF (edite e imprima como PDF)
-.nojekyll               → Faz o GitHub Pages servir os arquivos como estão
-```
 
-## Personalize (buscar e substituir em todos os arquivos)
+## 🎯 Objetivo profissional
 
-| Procure               | Troque por                    |
-|-----------------------|-------------------------------|
-| `Seu Nome`            | seu nome                      |
-| `seu.nome` / `seu<span>.</span>nome` | logo no topo   |
-| `seuemail@exemplo.com`| seu e-mail                    |
-| `seu-usuario`         | seu usuário do GitHub         |
+Este projeto faz parte da minha evolução como desenvolvedor de software e representa minha experiência prática com desenvolvimento web, integração de serviços, banco de dados e construção de aplicações completas.
 
-Revise também as descrições e tecnologias dos projetos (KAVII, Horta Delivery, APUF)
-em `index.html` e `curriculo.html`, e os dados de experiência/formação.
+Estou sempre buscando aprimorar meus conhecimentos, explorar novas tecnologias e desenvolver soluções cada vez mais eficientes.
 
-## Atualizar o PDF do currículo
+## 📬 Contato
 
-1. Edite `assets/cv/curriculo-fonte.html`.
-2. Abra no navegador → Imprimir → "Salvar como PDF" (A4, sem cabeçalhos/rodapés).
-3. Salve como `assets/cv/curriculo.pdf`.
+- **GitHub:** https://github.com/PedroMartinsam
+- **Portfólio:** https://pedromartinsam.github.io/Portfolio_Pessoal-main/
+- **LinkedIn:** [Adicione aqui seu link do LinkedIn]
 
-Ou substitua o PDF pelo seu currículo atual com o mesmo nome.
+---
 
-## Publicar no GitHub Pages
-
-1. Crie um repositório (para o endereço `https://seu-usuario.github.io`, nomeie como `seu-usuario.github.io`).
-2. Envie os arquivos desta pasta para a branch `main`.
-3. Em **Settings → Pages**, escolha *Deploy from a branch* → `main` / `/ (root)`.
-4. Em alguns minutos o site estará no ar.
-
-## Painel administrativo
-
-O link **Admin** do menu abre `admin.html`. Após autenticar com a conta autorizada no Supabase, use as abas **Certificados** e **Projetos**. A autorização de escrita deve continuar restrita pelas políticas RLS; não use uma chave `service_role` no navegador.
+<p align="center">
+  Desenvolvido com dedicação por <strong>Pedro Martins</strong> 💻
+</p>
