@@ -229,6 +229,29 @@
     parent.appendChild(link);
   }
 
+  function formatCompletionDate(value) {
+    if (!value) return "";
+    const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    }).format(date);
+  }
+
+  function appendCertificateInfo(details, label, value) {
+    if (!value || !String(value).trim()) return;
+    const item = document.createElement("div");
+    item.className = "cert-modal__info-item";
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const description = document.createElement("dd");
+    description.textContent = String(value).trim();
+    item.append(term, description);
+    details.appendChild(item);
+  }
+
   function renderCertificateModules(modules, items) {
     const modulesContainer = certificateDialog.querySelector(".cert-modal__modules");
     modulesContainer.replaceChildren();
@@ -346,14 +369,13 @@
       cover.removeAttribute("src");
     }
 
-    const metadata = document.createElement("p");
-    metadata.className = "cert-modal__metadata";
-    metadata.textContent = [
-      certificate.instituicao,
-      certificate.categoria,
-      certificate.carga_horaria
-    ].filter(value => value && String(value).trim()).join(" · ");
-    if (metadata.textContent) details.appendChild(metadata);
+    const info = document.createElement("dl");
+    info.className = "cert-modal__metadata";
+    appendCertificateInfo(info, "Instituição", certificate.instituicao);
+    appendCertificateInfo(info, "Categoria", certificate.categoria);
+    appendCertificateInfo(info, "Carga horária", certificate.carga_horaria);
+    appendCertificateInfo(info, "Conclusão", formatCompletionDate(certificate.data_conclusao));
+    if (info.children.length) details.appendChild(info);
     appendCertificateSection(details, "Descrição", certificate.descricao);
     appendPdfLink(actions, certificate.link_pdf, "Visualizar PDF");
 
