@@ -550,6 +550,64 @@
   font-size: 1.05rem;
 }
 
+.cert-module-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cert-module-toggle::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform .2s ease;
+}
+
+.cert-module-toggle[aria-expanded="true"]::before {
+  transform: rotate(225deg) translate(-2px, -1px);
+}
+
+.cert-module-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cert-modal__module-toggle {
+  padding: 2px 0;
+}
+
+.cert-modal__module-content,
+.cert-module-card__content {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .24s ease;
+}
+
+.cert-modal__module-content.is-collapsed,
+.cert-module-card__content.is-collapsed {
+  grid-template-rows: 0fr;
+}
+
+.cert-modal__module-content-inner,
+.cert-module-card__content-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .cert-modal__module-items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -630,7 +688,7 @@
 
 .cert-lightbox {
   position: absolute;
-  z-index: 2;
+  z-index: 5;
   inset: 0;
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) 52px;
@@ -714,6 +772,17 @@
 
 .cert-module-card__header h4 {
   margin: 0;
+}
+
+.cert-module-card__toggle {
+  font-size: 1rem;
+}
+
+.cert-hours-preview {
+  min-height: 1.2em;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 400;
 }
 
 .cert-module-controls {
@@ -869,7 +938,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cert-modal,
-  .cert-modal::backdrop {
+  .cert-modal::backdrop,
+  .cert-modal__module-content,
+  .cert-module-card__content,
+  .cert-module-toggle::before {
     transition: none;
   }
 

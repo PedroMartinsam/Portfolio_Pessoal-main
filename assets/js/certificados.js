@@ -47,6 +47,17 @@
     }[char]));
   }
 
+  function formatCargaHoraria(value) {
+    if (value === null || value === undefined) return "";
+    const text = String(value).trim();
+    if (!text) return "";
+    const numericHours = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:h|horas?)?$/i);
+    if (!numericHours) return text;
+    const amount = numericHours[1];
+    const unit = Number(amount.replace(",", ".")) === 1 ? "hora" : "horas";
+    return `${amount} ${unit}`;
+  }
+
   function setMessage(id, text, isError = false) {
     const element = document.getElementById(id);
     if (!element) return;
@@ -81,6 +92,8 @@
 
   function cardTemplate(cert) {
     const imageUrl = safeUrl(cert.link_imagem);
+    const metadata = [cert.instituicao, formatCargaHoraria(cert.carga_horaria)]
+      .filter(Boolean).join(" · ");
     const image = imageUrl
       ? `<img class="cert-preview" src="${escapeHtml(imageUrl)}" alt="Certificado ${escapeHtml(cert.titulo)}" loading="lazy">`
       : `<div class="cert-placeholder">🏅</div>`;
@@ -91,7 +104,7 @@
       <div class="cert-card__body">
         <span class="card__tag">${escapeHtml(cert.categoria || "Certificado")}</span>
         <h3>${escapeHtml(cert.titulo)}</h3>
-        <p class="cert-meta">${escapeHtml(cert.instituicao || "")}${cert.carga_horaria ? " · " + escapeHtml(cert.carga_horaria) : ""}</p>
+        <p class="cert-meta">${escapeHtml(metadata)}</p>
         ${cert.data_conclusao ? `<p class="cert-meta">${escapeHtml(cert.data_conclusao)}</p>` : ""}
         ${cert.descricao ? `<p class="cert-description">${escapeHtml(cert.descricao)}</p>` : ""}
       </div>
@@ -165,6 +178,16 @@
       .addEventListener("click", event => openCertificateLightbox(0, event.currentTarget));
     certificateDialog.addEventListener("click", event => {
       if (event.target === certificateDialog) closeCertificateDialog();
+      const moduleToggle = event.target.closest("[data-cert-module-toggle]");
+      if (moduleToggle) {
+        const expanded = moduleToggle.getAttribute("aria-expanded") !== "true";
+        const content = moduleToggle.closest(".cert-modal__module")
+          .querySelector(".cert-modal__module-content");
+        moduleToggle.setAttribute("aria-expanded", String(expanded));
+        content.classList.toggle("is-collapsed", !expanded);
+        content.inert = !expanded;
+        return;
+      }
       const imageButton = event.target.closest("[data-cert-image-index]");
       if (imageButton) {
         openCertificateLightbox(Number(imageButton.dataset.certImageIndex), imageButton);
@@ -263,13 +286,29 @@
     heading.textContent = "Módulos";
     modulesContainer.appendChild(heading);
 
-    modules.forEach(module => {
+    modules.forEach((module, moduleIndex) => {
       const section = document.createElement("section");
       section.className = "cert-modal__module";
       const moduleHeading = document.createElement("h4");
-      moduleHeading.textContent = module.nome;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "cert-module-toggle cert-modal__module-toggle";
+      toggle.id = `cert-modal-module-toggle-${moduleIndex}`;
+      toggle.dataset.certModuleToggle = "";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-controls", `cert-modal-module-content-${moduleIndex}`);
+      toggle.textContent = module.nome;
+      moduleHeading.appendChild(toggle);
       section.appendChild(moduleHeading);
 
+      const content = document.createElement("div");
+      content.id = `cert-modal-module-content-${moduleIndex}`;
+      content.className = "cert-modal__module-content is-collapsed";
+      content.setAttribute("role", "region");
+      content.setAttribute("aria-labelledby", toggle.id);
+      content.inert = true;
+      const contentInner = document.createElement("div");
+      contentInner.className = "cert-modal__module-content-inner";
       const moduleItems = items.filter(item => item.modulo_id === module.id);
       if (moduleItems.length) {
         const itemList = document.createElement("div");
@@ -305,8 +344,10 @@
           if (itemActions.children.length) itemCard.appendChild(itemActions);
           itemList.appendChild(itemCard);
         });
-        section.appendChild(itemList);
+        contentInner.appendChild(itemList);
       }
+      content.appendChild(contentInner);
+      section.appendChild(content);
       modulesContainer.appendChild(section);
     });
   }
@@ -373,7 +414,7 @@
     info.className = "cert-modal__metadata";
     appendCertificateInfo(info, "Instituição", certificate.instituicao);
     appendCertificateInfo(info, "Categoria", certificate.categoria);
-    appendCertificateInfo(info, "Carga horária", certificate.carga_horaria);
+    appendCertificateInfo(info, "Carga horária", formatCargaHoraria(certificate.carga_horaria));
     appendCertificateInfo(info, "Conclusão", formatCompletionDate(certificate.data_conclusao));
     if (info.children.length) details.appendChild(info);
     appendCertificateSection(details, "Descrição", certificate.descricao);
@@ -493,7 +534,10 @@
     certificates = data || [];
     adminList.innerHTML = certificates.map(cert => `
       <div class="admin-row">
-        <div><strong>${escapeHtml(cert.titulo)}</strong><br><small>${escapeHtml(cert.categoria || "")}</small></div>
+        <div><strong>${escapeHtml(cert.titulo)}</strong><br><small>${escapeHtml([
+          cert.categoria,
+          formatCargaHoraria(cert.carga_horaria)
+        ].filter(Boolean).join(" · "))}</small></div>
         <div class="row-actions">
           <button class="btn btn--ghost" data-cert-edit="${escapeHtml(cert.id)}" type="button">Editar</button>
           <button class="btn btn--ghost" data-cert-delete="${escapeHtml(cert.id)}" type="button">Excluir</button>
@@ -523,6 +567,7 @@
       return moduleRows.map(module => ({
         id: module.id,
         nome: module.nome,
+        collapsed: false,
         items: (items || []).filter(item => item.modulo_id === module.id).map(item => ({
           id: item.id,
           nome: item.nome,
@@ -556,9 +601,16 @@
         <div class="cert-module-editor__list"></div>`;
       certForm.querySelector(".admin-actions").before(moduleEditor);
       moduleEditor.querySelector("[data-module-add]").addEventListener("click", () => {
-        moduleDrafts.push({ id: null, nome: "", items: [] });
+        moduleDrafts.push({ id: null, nome: "", items: [], collapsed: false });
         renderModuleEditor();
       });
+  }
+
+  function setModuleCollapsed(module, card, toggle, content, collapsed) {
+    module.collapsed = collapsed;
+    card.classList.toggle("is-collapsed", collapsed);
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    content.inert = collapsed;
   }
 
   function moveDraft(items, index, offset) {
@@ -577,10 +629,28 @@
         const card = document.createElement("section");
         card.className = "cert-module-card";
 
+        const content = document.createElement("div");
+        content.id = `cert-admin-module-content-${moduleIndex}`;
+        content.className = "cert-module-card__content";
+        content.setAttribute("role", "region");
+        const contentInner = document.createElement("div");
+        contentInner.className = "cert-module-card__content-inner";
+        content.appendChild(contentInner);
+
         const header = document.createElement("div");
         header.className = "cert-module-card__header";
         const title = document.createElement("h4");
-        title.textContent = `Módulo ${moduleIndex + 1}`;
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "cert-module-toggle cert-module-card__toggle";
+        toggle.id = `cert-admin-module-toggle-${moduleIndex}`;
+        toggle.textContent = `Módulo ${moduleIndex + 1}`;
+        toggle.setAttribute("aria-controls", content.id);
+        content.setAttribute("aria-labelledby", toggle.id);
+        toggle.addEventListener("click", () => {
+          setModuleCollapsed(module, card, toggle, content, !module.collapsed);
+        });
+        title.appendChild(toggle);
         const moduleControls = document.createElement("div");
         moduleControls.className = "cert-module-controls";
         const up = document.createElement("button");
@@ -610,6 +680,8 @@
         moduleControls.append(up, down, removeModule);
         header.append(title, moduleControls);
         card.appendChild(header);
+        card.appendChild(content);
+        setModuleCollapsed(module, card, toggle, content, Boolean(module.collapsed));
 
         const nameLabel = document.createElement("label");
         nameLabel.textContent = "Nome do módulo";
@@ -620,7 +692,7 @@
         nameInput.value = module.nome;
         nameInput.addEventListener("input", () => { module.nome = nameInput.value; });
         nameLabel.appendChild(nameInput);
-        card.appendChild(nameLabel);
+        contentInner.appendChild(nameLabel);
 
         const itemHeading = document.createElement("div");
         itemHeading.className = "cert-module-items-heading";
@@ -642,7 +714,7 @@
           renderModuleEditor();
         });
         itemHeading.append(itemLabel, addItem);
-        card.appendChild(itemHeading);
+        contentInner.appendChild(itemHeading);
 
         const itemList = document.createElement("div");
         itemList.className = "cert-module-item-list";
@@ -758,7 +830,7 @@
           itemCard.appendChild(pdfState);
           itemList.appendChild(itemCard);
         });
-        card.appendChild(itemList);
+        contentInner.appendChild(itemList);
         list.appendChild(card);
       });
 
@@ -841,7 +913,14 @@
     document.getElementById("cert-id").value = "";
     document.getElementById("form-title").textContent = "Adicionar certificado";
     renderModuleEditor();
+    updateHoursPreview();
     setMessage("cert-message", "");
+  }
+
+  function updateHoursPreview() {
+    const input = document.getElementById("cert-hours");
+    const preview = document.getElementById("cert-hours-preview");
+    if (input && preview) preview.textContent = formatCargaHoraria(input.value);
   }
 
   function validateModuleDrafts() {
@@ -870,6 +949,18 @@
     adminInitialized = true;
     createModuleEditor();
     renderModuleEditor();
+    document.getElementById("cert-hours").addEventListener("input", updateHoursPreview);
+    updateHoursPreview();
+
+    certForm.addEventListener("invalid", event => {
+      const card = event.target.closest(".cert-module-card");
+      if (!card || !card.classList.contains("is-collapsed")) return;
+      const cards = [...moduleEditor.querySelectorAll(".cert-module-card")];
+      const module = moduleDrafts[cards.indexOf(card)];
+      const toggle = card.querySelector(".cert-module-card__toggle");
+      const content = card.querySelector(".cert-module-card__content");
+      if (module && toggle && content) setModuleCollapsed(module, card, toggle, content, false);
+    }, true);
 
     certForm.addEventListener("submit", async event => {
       event.preventDefault();
@@ -952,6 +1043,7 @@
         document.getElementById("cert-institution").value = data.instituicao || "";
         document.getElementById("cert-category").value = data.categoria || "";
         document.getElementById("cert-hours").value = data.carga_horaria || "";
+        updateHoursPreview();
         document.getElementById("cert-description").value = data.descricao || "";
         document.getElementById("cert-image").value = "";
         document.getElementById("cert-pdf").value = "";
