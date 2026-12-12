@@ -46,10 +46,14 @@
 /* Grade com largura fixa, sem esticar um único certificado */
 .cert-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 340px));
-  justify-content: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 300px));
+  justify-content: center;
   gap: 20px;
   align-items: stretch;
+}
+
+.cert-grid-section .container {
+  width: min(100% - 48px, 1340px);
 }
 
 /* Card padronizado */
@@ -195,15 +199,6 @@
 @media (max-width: 600px) {
   .cert-hero {
     padding-top: 58px;
-  }
-
-  .cert-grid {
-    grid-template-columns: minmax(0, 340px);
-    justify-content: center;
-  }
-
-  .cert-card {
-    height: 420px;
   }
 
   .admin-fields {

@@ -116,7 +116,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .section__num { font-family: var(--mono); font-size: 13px; color: var(--accent); display: block; margin-bottom: 8px; }
 
 /* --- Projetos ------------------------------------------------------------ */
-.projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 300px));
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+}
 .card {
   display: flex; flex-direction: column;
   background: var(--surface); border: 1px solid var(--line);
@@ -200,7 +206,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* --- Responsivo ---------------------------------------------------------- */
 @media (max-width: 900px) {
-  .projects { grid-template-columns: 1fr 1fr; }
   .about { grid-template-columns: 1fr; gap: 40px; }
 }
 
@@ -220,7 +225,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hero { padding: 72px 0 64px; }
   .stats { grid-template-columns: 1fr; margin-top: 48px; }
   .section { padding: 72px 0; }
-  .projects { grid-template-columns: 1fr; }
   .cv-cta { padding: 28px; }
   .resume__grid { grid-template-columns: 1fr; gap: 8px; }
   .resume__grid h2 { margin-top: 16px; }
@@ -235,9 +239,4 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 
-/* --- Projetos carregados pelo Supabase --- */
-.project-card { overflow: hidden; }
-.project-cover { width: calc(100% + 56px); max-width: none; height: 190px; margin: -28px -28px 22px; object-fit: cover; display: block; border-bottom: 1px solid var(--line); }
-.project-links { display: flex; gap: 18px; flex-wrap: wrap; margin-top: auto; }
-.project-links .card__link { margin-top: 0; }
 #project-cancel[hidden] { display: none; }

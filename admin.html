@@ -106,9 +106,10 @@
             <label class="wide">Funcionalidades<textarea id="project-features" rows="3" placeholder="Descreva as funcionalidades"></textarea></label>
             <label class="wide">Tecnologias utilizadas<input id="project-technologies" placeholder="Separe por vírgula"></label>
             <label>Imagem de capa<input id="project-cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
-            <label>Galeria de imagens<input id="project-gallery" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
             <div class="wide">
-              <p class="field-label">Imagens atuais da galeria</p>
+              <p class="field-label">Imagens da galeria</p>
+              <input id="project-gallery" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden>
+              <button class="btn btn--primary gallery-add-button" id="project-gallery-add" type="button">Adicionar foto à galeria</button>
               <div id="project-gallery-current" class="gallery-preview"></div>
             </div>
             <label>Link do GitHub<input id="project-github" type="url" placeholder="https://github.com/..."></label>
