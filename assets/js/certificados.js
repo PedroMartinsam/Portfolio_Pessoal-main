@@ -600,15 +600,30 @@
         </div>
         <div class="cert-module-editor__list"></div>`;
       certForm.querySelector(".admin-actions").before(moduleEditor);
+      const list = moduleEditor.querySelector(".cert-module-editor__list");
       moduleEditor.querySelector("[data-module-add]").addEventListener("click", () => {
         moduleDrafts.push({ id: null, nome: "", items: [], collapsed: false });
         renderModuleEditor();
+      });
+      list.addEventListener("click", event => {
+        const header = event.target.closest(".cert-module-card__header");
+        if (!header || event.target.closest(".cert-module-controls")) return;
+
+        const card = header.closest(".cert-module-card");
+        const cards = [...list.querySelectorAll(".cert-module-card")];
+        const module = moduleDrafts[cards.indexOf(card)];
+        const toggle = card.querySelector(".cert-module-card__toggle");
+        const content = card.querySelector(".cert-module-card__content");
+        if (module && toggle && content) {
+          setModuleCollapsed(module, card, toggle, content, !module.collapsed);
+        }
       });
   }
 
   function setModuleCollapsed(module, card, toggle, content, collapsed) {
     module.collapsed = collapsed;
     card.classList.toggle("is-collapsed", collapsed);
+    content.classList.toggle("is-collapsed", collapsed);
     toggle.setAttribute("aria-expanded", String(!collapsed));
     content.inert = collapsed;
   }
@@ -647,9 +662,6 @@
         toggle.textContent = `Módulo ${moduleIndex + 1}`;
         toggle.setAttribute("aria-controls", content.id);
         content.setAttribute("aria-labelledby", toggle.id);
-        toggle.addEventListener("click", () => {
-          setModuleCollapsed(module, card, toggle, content, !module.collapsed);
-        });
         title.appendChild(toggle);
         const moduleControls = document.createElement("div");
         moduleControls.className = "cert-module-controls";
