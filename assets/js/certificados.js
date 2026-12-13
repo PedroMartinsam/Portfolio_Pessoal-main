@@ -17,11 +17,13 @@
   const adminList = document.getElementById("admin-list");
   let certificates = [];
   let editingId = null;
+  let editingCertificate = null;
   let adminInitialized = false;
   let moduleDrafts = [];
   let deletedModuleIds = new Set();
   let deletedModuleItemIds = new Set();
   let moduleEditor = null;
+  const moduleFileInputs = new WeakMap();
   let certificateDialog = null;
   let certificateLightbox = null;
   let certificateLightboxImage = null;
@@ -628,6 +630,46 @@
     content.inert = collapsed;
   }
 
+  function getModuleFile(item, type) {
+    const input = moduleFileInputs.get(item)?.[type];
+    const file = input?.files[0] || null;
+    item[`${type}File`] = file;
+    return file;
+  }
+
+  function updateModuleFileState(item, type) {
+    const input = moduleFileInputs.get(item)?.[type];
+    const state = input?.closest(".cert-module-item")
+      ?.querySelector(`[data-module-file-state="${type}"]`);
+    if (!input || !state) return;
+
+    const file = getModuleFile(item, type);
+    state.replaceChildren();
+    const urlKey = type === "image" ? "link_imagem" : "link_pdf";
+    const existingUrl = safeUrl(item[urlKey]);
+    if (file) {
+      state.textContent = `${type === "image" ? "Nova imagem" : "Novo PDF"}: ${file.name}`;
+    } else if (existingUrl && type === "image") {
+      state.textContent = "Imagem existente será preservada se não selecionar outra.";
+      const preview = document.createElement("img");
+      preview.className = "cert-module-item__preview";
+      preview.src = existingUrl;
+      preview.alt = `Imagem atual: ${item.nome || "certificado"}`;
+      preview.addEventListener("error", () => preview.remove(), { once: true });
+      state.appendChild(preview);
+    } else if (existingUrl) {
+      state.textContent = "PDF existente será preservado se não selecionar outro.";
+      const pdfLink = document.createElement("a");
+      pdfLink.href = existingUrl;
+      pdfLink.target = "_blank";
+      pdfLink.rel = "noopener noreferrer";
+      pdfLink.textContent = "Abrir PDF atual";
+      state.append(" ", pdfLink);
+    } else {
+      state.textContent = type === "image" ? "Selecione uma imagem." : "Nenhum PDF selecionado.";
+    }
+  }
+
   function moveDraft(items, index, offset) {
       const nextIndex = index + offset;
       if (nextIndex < 0 || nextIndex >= items.length) return;
@@ -780,66 +822,41 @@
 
           const imageLabel = document.createElement("label");
           imageLabel.textContent = "Imagem do certificado (obrigatória)";
-          const imageInput = document.createElement("input");
-          imageInput.type = "file";
-          imageInput.accept = "image/png,image/jpeg,image/webp";
-          imageInput.required = !item.link_imagem;
-          imageInput.addEventListener("change", () => {
-            item.imageFile = imageInput.files[0] || null;
-            imageState.textContent = item.imageFile
-              ? `Nova imagem: ${item.imageFile.name}`
-              : item.link_imagem ? "Imagem existente será preservada." : "Selecione uma imagem.";
-          });
+          let fileInputs = moduleFileInputs.get(item);
+          if (!fileInputs) {
+            const imageInput = document.createElement("input");
+            imageInput.type = "file";
+            imageInput.accept = "image/png,image/jpeg,image/webp";
+            imageInput.addEventListener("change", () => updateModuleFileState(item, "image"));
+            const pdfInput = document.createElement("input");
+            pdfInput.type = "file";
+            pdfInput.accept = "application/pdf";
+            pdfInput.addEventListener("change", () => updateModuleFileState(item, "pdf"));
+            fileInputs = { image: imageInput, pdf: pdfInput };
+            moduleFileInputs.set(item, fileInputs);
+          }
+          const imageInput = fileInputs.image;
+          imageInput.required = !safeUrl(item.link_imagem);
           imageLabel.appendChild(imageInput);
           itemCard.appendChild(imageLabel);
 
           const imageState = document.createElement("p");
           imageState.className = "cert-module-file-state";
-          if (item.imageFile) {
-            imageState.textContent = `Nova imagem: ${item.imageFile.name}`;
-          } else if (safeUrl(item.link_imagem)) {
-            imageState.textContent = "Imagem existente será preservada se não selecionar outra.";
-            const preview = document.createElement("img");
-            preview.className = "cert-module-item__preview";
-            preview.src = safeUrl(item.link_imagem);
-            preview.alt = `Imagem atual: ${item.nome || "certificado"}`;
-            preview.addEventListener("error", () => preview.remove(), { once: true });
-            imageState.appendChild(preview);
-          } else {
-            imageState.textContent = "Selecione uma imagem.";
-          }
+          imageState.dataset.moduleFileState = "image";
           itemCard.appendChild(imageState);
+          updateModuleFileState(item, "image");
 
           const pdfLabel = document.createElement("label");
           pdfLabel.textContent = "Arquivo PDF (opcional)";
-          const pdfInput = document.createElement("input");
-          pdfInput.type = "file";
-          pdfInput.accept = "application/pdf";
-          pdfInput.addEventListener("change", () => {
-            item.pdfFile = pdfInput.files[0] || null;
-            pdfState.textContent = item.pdfFile
-              ? `Novo PDF: ${item.pdfFile.name}`
-              : item.link_pdf ? "PDF existente será preservado." : "Nenhum PDF selecionado.";
-          });
+          const pdfInput = fileInputs.pdf;
           pdfLabel.appendChild(pdfInput);
           itemCard.appendChild(pdfLabel);
 
           const pdfState = document.createElement("p");
           pdfState.className = "cert-module-file-state";
-          if (item.pdfFile) {
-            pdfState.textContent = `Novo PDF: ${item.pdfFile.name}`;
-          } else if (safeUrl(item.link_pdf)) {
-            pdfState.textContent = "PDF existente será preservado se não selecionar outro.";
-            const pdfLink = document.createElement("a");
-            pdfLink.href = safeUrl(item.link_pdf);
-            pdfLink.target = "_blank";
-            pdfLink.rel = "noopener noreferrer";
-            pdfLink.textContent = "Abrir PDF atual";
-            pdfState.append(" ", pdfLink);
-          } else {
-            pdfState.textContent = "Nenhum PDF selecionado.";
-          }
+          pdfState.dataset.moduleFileState = "pdf";
           itemCard.appendChild(pdfState);
+          updateModuleFileState(item, "pdf");
           itemList.appendChild(itemCard);
         });
         contentInner.appendChild(itemList);
@@ -875,8 +892,10 @@
           const item = module.items[itemIndex];
           let imageUrl = item.link_imagem;
           let pdfUrl = item.link_pdf;
-          if (item.imageFile) imageUrl = await uploadFile(item.imageFile, "modulos/imagens", "image");
-          if (item.pdfFile) pdfUrl = await uploadFile(item.pdfFile, "modulos/pdfs", "pdf");
+          const imageFile = getModuleFile(item, "image");
+          const pdfFile = getModuleFile(item, "pdf");
+          if (imageFile) imageUrl = await uploadFile(imageFile, "modulos/imagens", "image");
+          if (pdfFile) pdfUrl = await uploadFile(pdfFile, "modulos/pdfs", "pdf");
           if (!imageUrl) throw new Error(`Selecione uma imagem para "${item.nome.trim()}".`);
 
           const itemPayload = {
@@ -918,7 +937,9 @@
   function resetForm() {
     if (!certForm) return;
     editingId = null;
+    editingCertificate = null;
     certForm.reset();
+    document.getElementById("cert-image").required = true;
     moduleDrafts = [];
     deletedModuleIds.clear();
     deletedModuleItemIds.clear();
@@ -947,9 +968,11 @@
         if (!item.nome.trim()) {
           throw new Error(`Informe o nome do certificado ${itemIndex + 1} do módulo "${module.nome.trim()}".`);
         }
-        if (item.imageFile) validateFile(item.imageFile, "image");
-        if (item.pdfFile) validateFile(item.pdfFile, "pdf");
-        if (!item.imageFile && !safeUrl(item.link_imagem)) {
+        const imageFile = getModuleFile(item, "image");
+        const pdfFile = getModuleFile(item, "pdf");
+        if (imageFile) validateFile(imageFile, "image");
+        if (pdfFile) validateFile(pdfFile, "pdf");
+        if (!imageFile && !safeUrl(item.link_imagem)) {
           throw new Error(`Selecione uma imagem para "${item.nome.trim()}".`);
         }
       });
@@ -983,9 +1006,14 @@
 
       try {
         validateModuleDrafts();
-        const imageFile = document.getElementById("cert-image").files[0];
+        const imageFile = document.getElementById("cert-image").files[0] || null;
         const pdfFile = document.getElementById("cert-pdf").files[0];
-        const existing = certificates.find(cert => String(cert.id) === String(editingId)) || {};
+        const existing = editingCertificate || {};
+        if (!imageFile && !safeUrl(existing.link_imagem)) {
+          throw new Error("Selecione uma imagem para o certificado.");
+        }
+        if (imageFile) validateFile(imageFile, "image");
+        if (pdfFile) validateFile(pdfFile, "pdf");
         const imageUrl = imageFile ? await uploadFile(imageFile, "imagens", "image") : existing.link_imagem || null;
         const pdfUrl = pdfFile ? await uploadFile(pdfFile, "pdfs", "pdf") : existing.link_pdf || null;
         const payload = {
@@ -1045,6 +1073,7 @@
           setMessage("cert-message", "Não foi possível carregar os módulos. A edição foi cancelada para preservar os dados.", true);
           return;
         }
+        editingCertificate = data;
         editingId = data.id;
         moduleDrafts = modules;
         deletedModuleIds.clear();
@@ -1057,6 +1086,7 @@
         document.getElementById("cert-hours").value = data.carga_horaria || "";
         updateHoursPreview();
         document.getElementById("cert-description").value = data.descricao || "";
+        document.getElementById("cert-image").required = !safeUrl(data.link_imagem);
         document.getElementById("cert-image").value = "";
         document.getElementById("cert-pdf").value = "";
         renderModuleEditor();

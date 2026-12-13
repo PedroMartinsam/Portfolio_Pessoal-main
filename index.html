@@ -17,13 +17,71 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/projetos.css">
+  <link rel="stylesheet" href="assets/css/intro.css">
   <script>
     // Aplica o tema antes de pintar a página (evita "piscar").
     (function(){try{var t=localStorage.getItem("theme");}catch(e){}
     document.documentElement.setAttribute("data-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));})();
+    (function(){try{if(sessionStorage.getItem("pedro-dev-intro-seen")==="true")return;
+    sessionStorage.setItem("pedro-dev-intro-seen","true");}catch(e){}
+    document.documentElement.setAttribute("data-intro-active","");})();
   </script>
 </head>
 <body>
+
+  <div id="intro-screen" class="intro-screen" aria-hidden="true">
+    <div class="intro-screen__grid"></div>
+    <div class="intro-screen__scanlines"></div>
+    <div class="intro-screen__grain"></div>
+
+    <div class="intro-screen__frame intro-screen__frame--top" aria-hidden="true"></div>
+    <div class="intro-screen__frame intro-screen__frame--bottom" aria-hidden="true"></div>
+
+    <header class="intro-screen__topline" aria-hidden="true">
+      <span><i></i> NODE / PEDRO.DEV</span>
+      <span data-intro-phase>BOOT SEQUENCE</span>
+    </header>
+
+    <section class="intro-screen__terminal" aria-hidden="true">
+      <div class="intro-screen__terminal-head">
+        <span class="intro-screen__terminal-dots"><i></i><i></i><i></i></span>
+        <span>SYS://INITIALIZER</span>
+        <span>01</span>
+      </div>
+      <div class="intro-screen__terminal-lines" data-terminal-lines></div>
+    </section>
+
+    <div class="intro-screen__code intro-screen__code--left" aria-hidden="true">
+      <span class="intro-screen__code-label">/ runtime.map</span>
+      <pre>const ideas = input;
+const solution = build(ideas);
+return solution.scale();</pre>
+    </div>
+    <div class="intro-screen__code intro-screen__code--right" aria-hidden="true">
+      <span class="intro-screen__code-label">/ system.log</span>
+      <pre>interface: ready
+modules: 04
+status: <b>online</b></pre>
+    </div>
+
+    <div class="intro-screen__crosshair intro-screen__crosshair--left" aria-hidden="true"></div>
+    <div class="intro-screen__crosshair intro-screen__crosshair--right" aria-hidden="true"></div>
+
+    <div class="intro-screen__identity">
+      <p class="intro-screen__eyebrow">PORTFOLIO <span>/</span> SOFTWARE ENGINEERING</p>
+      <h1 class="intro-screen__wordmark" data-glitch="PEDRO.DEV">
+        <span>PEDRO.DEV</span>
+      </h1>
+      <p class="intro-screen__role">DESENVOLVEDOR DE SOFTWARE</p>
+      <p class="intro-screen__tagline">
+        <span data-intro-text="Transformando ideias em soluções digitais."></span>
+        <i class="intro-screen__caret"></i>
+      </p>
+      <div class="intro-screen__identity-mark" aria-hidden="true">P<span>.</span></div>
+    </div>
+
+    <div class="intro-screen__exit-line" aria-hidden="true"></div>
+  </div>
 
   <!-- ===================== NAVEGAÇÃO ===================== -->
   <header class="nav">
@@ -207,6 +265,7 @@
   </footer>
 
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/intro.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/projetos.js"></script>
 </body>
