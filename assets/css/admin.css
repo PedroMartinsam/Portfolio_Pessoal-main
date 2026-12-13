@@ -235,6 +235,209 @@
   color: var(--muted);
 }
 
+.cert-order-panel {
+  margin-top: 28px;
+}
+
+.cert-order-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.cert-order-heading h3 {
+  margin-bottom: 5px;
+}
+
+.cert-order-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.cert-order-mode-controls {
+  display: grid;
+  min-width: min(100%, 300px);
+  gap: 7px;
+}
+
+.cert-order-mode-controls label {
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.cert-order-mode-controls select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: .87rem;
+}
+
+.cert-order-mode-controls .btn {
+  justify-self: start;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.cert-order-mode-description {
+  margin: 0;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.cert-order-categories {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.cert-order-category {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--bg);
+}
+
+.cert-order-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cert-order-category-heading h4 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cert-order-category-heading small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 400;
+}
+
+.cert-order-category-save {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.cert-order-category-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cert-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  cursor: grab;
+}
+
+.cert-order-item:active {
+  cursor: grabbing;
+}
+
+.cert-order-item.is-dragging {
+  opacity: .45;
+}
+
+.cert-order-item.is-drop-before {
+  border-top: 2px solid var(--accent);
+}
+
+.cert-order-item.is-drop-after {
+  border-bottom: 2px solid var(--accent);
+}
+
+.cert-order-position {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .82rem;
+}
+
+.cert-order-grip {
+  width: 12px;
+  height: 16px;
+  flex: 0 0 12px;
+  background-image: radial-gradient(var(--muted) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+  cursor: grab;
+  user-select: none;
+}
+
+.cert-order-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.cert-order-details strong,
+.cert-order-details small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cert-order-details small {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.cert-order-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.cert-order-actions .btn {
+  padding: 7px 10px;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.cert-order-item[aria-disabled="true"] {
+  cursor: default;
+}
+
+.cert-order-item[aria-disabled="true"] .cert-order-actions .btn {
+  cursor: not-allowed;
+}
+
+.admin-actions .btn:disabled,
+.cert-order-heading .btn:disabled,
+.cert-order-category-save:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 .gallery-add-button {
   margin: 0 0 12px;
   cursor: pointer;
@@ -342,6 +545,42 @@
   .admin-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .cert-order-heading {
+    flex-direction: column;
+  }
+
+  .cert-order-mode-controls {
+    width: 100%;
+  }
+
+  .cert-order-mode-controls .btn {
+    justify-self: stretch;
+    justify-content: center;
+  }
+
+  .cert-order-category-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cert-order-category-save {
+    width: 100%;
+  }
+
+  .cert-order-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cert-order-details {
+    flex-basis: calc(100% - 88px);
+  }
+
+  .cert-order-actions {
+    width: 100%;
+    padding-left: 46px;
   }
 
   .row-actions {

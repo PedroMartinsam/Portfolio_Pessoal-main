@@ -76,7 +76,7 @@
           <div class="admin-fields">
             <label>Nome do certificado<input id="cert-title" maxlength="120" required></label>
             <label>Instituição<input id="cert-institution" maxlength="120"></label>
-            <label>Categoria<input id="cert-category" maxlength="60" placeholder="Ex.: Desenvolvimento, Dados, IA"></label>
+            <label>Categoria<input id="cert-category" maxlength="60" list="cert-category-options" placeholder="Ex.: Desenvolvimento, Dados, IA"><datalist id="cert-category-options"></datalist></label>
             <label>Carga horária<input id="cert-hours" maxlength="40" placeholder="Ex.: 40 horas"><small id="cert-hours-preview" class="cert-hours-preview"></small></label>
             <label class="wide">Descrição<textarea id="cert-description" rows="3" maxlength="500"></textarea></label>
             <label>Imagem do certificado (obrigatória)<input id="cert-image" type="file" accept="image/png,image/jpeg,image/webp" required></label>
@@ -89,6 +89,28 @@
           <p class="form-message" id="cert-message" role="status" aria-live="polite"></p>
           <div id="admin-list" class="admin-list"></div>
         </form>
+
+        <section class="admin-card cert-order-panel" aria-labelledby="cert-order-title">
+          <div class="cert-order-heading">
+            <div>
+              <h3 id="cert-order-title">Organizar formações por categoria</h3>
+              <p>As categorias e suas formações são atualizadas automaticamente a partir dos cadastros.</p>
+            </div>
+            <div class="cert-order-mode-controls">
+              <label for="cert-order-mode">Modo de ordenação</label>
+              <select id="cert-order-mode">
+                <option value="automatico">Automática — mais recentes primeiro</option>
+                <option value="manual">Manual — ordem definida por categoria</option>
+              </select>
+              <button class="btn btn--primary" id="cert-order-mode-save" type="button" disabled>
+                Salvar modo
+              </button>
+              <p id="cert-order-mode-description" class="cert-order-mode-description"></p>
+            </div>
+          </div>
+          <p class="form-message" id="cert-order-message" role="status" aria-live="polite"></p>
+          <div id="cert-order-list" class="cert-order-categories" aria-label="Categorias e ordem das formações"></div>
+        </section>
       </section>
 
       <section id="section-projetos" class="admin-module" data-admin-section="projetos"

@@ -4,6 +4,8 @@
   const SUPABASE_ANON_KEY = "sb_publishable_-2SZLG2R6fqeagjaECLWtg_mKp679bz";
   const STORAGE_BUCKET = "certificados";
   const TABLE_NAME = "certificados";
+  const ORDER_COLUMN = "ordem_exibicao";
+  const ORDER_MODE_COLUMN = "modo_ordenacao";
   const MODULE_TABLE = "certificado_modulos";
   const MODULE_ITEM_TABLE = "certificado_modulo_itens";
   const db = window.adminSupabase ||
@@ -15,10 +17,20 @@
   const filterEl = document.getElementById("cert-filter");
   const certForm = document.getElementById("cert-form");
   const adminList = document.getElementById("admin-list");
+  const certificateOrderList = document.getElementById("cert-order-list");
+  const certificateOrderMode = document.getElementById("cert-order-mode");
+  const certificateOrderModeSave = document.getElementById("cert-order-mode-save");
+  const categorySuggestions = document.getElementById("cert-category-options");
   let certificates = [];
   let editingId = null;
   let editingCertificate = null;
   let adminInitialized = false;
+  let orderingColumnsAvailable = null;
+  let currentOrderMode = "automatico";
+  let orderModeNeedsSync = false;
+  let savedCategoryOrders = new Map();
+  let savingCategories = new Set();
+  let savingOrderMode = false;
   let moduleDrafts = [];
   let deletedModuleIds = new Set();
   let deletedModuleItemIds = new Set();
@@ -113,13 +125,108 @@
     </article>`;
   }
 
+  function normalizeCategoryName(value) {
+    return String(value || "").trim().replace(/\s+/g, " ");
+  }
+
+  function getCategoryKey(value) {
+    const category = normalizeCategoryName(value);
+    return category ? category.toLocaleLowerCase("pt-BR") : "";
+  }
+
+  function getCategoryLabel(value) {
+    return normalizeCategoryName(value) || "Sem categoria";
+  }
+
+  function canonicalCategoryName(value) {
+    const category = normalizeCategoryName(value);
+    if (!category) return "";
+    const existing = certificates.find(cert => getCategoryKey(cert.categoria) === getCategoryKey(category));
+    return existing ? normalizeCategoryName(existing.categoria) : category;
+  }
+
+  function compareCreatedAt(first, second) {
+    const firstTime = Date.parse(first.created_at || "");
+    const secondTime = Date.parse(second.created_at || "");
+    if (Number.isFinite(firstTime) && Number.isFinite(secondTime) && firstTime !== secondTime) {
+      return secondTime - firstTime;
+    }
+    return String(first.id).localeCompare(String(second.id));
+  }
+
+  function compareManualOrder(first, second) {
+    const firstOrder = Number(first[ORDER_COLUMN]);
+    const secondOrder = Number(second[ORDER_COLUMN]);
+    const firstHasOrder = first[ORDER_COLUMN] !== null && first[ORDER_COLUMN] !== "" &&
+      Number.isFinite(firstOrder);
+    const secondHasOrder = second[ORDER_COLUMN] !== null && second[ORDER_COLUMN] !== "" &&
+      Number.isFinite(secondOrder);
+    if (firstHasOrder && secondHasOrder && firstOrder !== secondOrder) return firstOrder - secondOrder;
+    if (firstHasOrder !== secondHasOrder) return firstHasOrder ? -1 : 1;
+    return compareCreatedAt(first, second);
+  }
+
+  function getCertificateGroups(items, mode) {
+    const groups = new Map();
+    items.forEach(certificate => {
+      const key = getCategoryKey(certificate.categoria);
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          label: getCategoryLabel(certificate.categoria),
+          certificates: []
+        });
+      }
+      groups.get(key).certificates.push(certificate);
+    });
+
+    return [...groups.values()]
+      .map(group => ({
+        ...group,
+        certificates: group.certificates.sort(mode === "manual" ? compareManualOrder : compareCreatedAt)
+      }))
+      .sort((first, second) => first.label.localeCompare(second.label, "pt-BR"));
+  }
+
+  function getCertificateOrderMode(items) {
+    return items.length && items.every(cert => cert[ORDER_MODE_COLUMN] === "manual")
+      ? "manual"
+      : "automatico";
+  }
+
   function updateCategories() {
-    if (!filterEl) return;
-    const selected = filterEl.value;
-    const categories = [...new Set(certificates.map(cert => cert.categoria).filter(Boolean))].sort();
-    filterEl.innerHTML = '<option value="">Todas as categorias</option>' +
-      categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join("");
-    filterEl.value = categories.includes(selected) ? selected : "";
+    const categoryMap = new Map();
+    certificates.forEach(cert => {
+      const category = normalizeCategoryName(cert.categoria);
+      if (category && !categoryMap.has(getCategoryKey(category))) {
+        categoryMap.set(getCategoryKey(category), category);
+      }
+    });
+    const categories = [...categoryMap.values()].sort((first, second) => first.localeCompare(second, "pt-BR"));
+
+    if (filterEl) {
+      const selectedKey = getCategoryKey(filterEl.value);
+      const allCategories = document.createElement("option");
+      allCategories.value = "";
+      allCategories.textContent = "Todas as categorias";
+      filterEl.replaceChildren(allCategories);
+      categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        filterEl.appendChild(option);
+      });
+      filterEl.value = categories.find(category => getCategoryKey(category) === selectedKey) || "";
+    }
+
+    if (categorySuggestions) {
+      categorySuggestions.replaceChildren();
+      categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        categorySuggestions.appendChild(option);
+      });
+    }
   }
 
   function renderPublicCertificates() {
@@ -128,9 +235,15 @@
     const category = filterEl ? filterEl.value : "";
     const filtered = certificates.filter(cert => {
       const content = [cert.titulo, cert.instituicao, cert.categoria, cert.descricao].join(" ").toLowerCase();
-      return (!query || content.includes(query)) && (!category || cert.categoria === category);
+      return (!query || content.includes(query)) &&
+        (!category || getCategoryKey(cert.categoria) === getCategoryKey(category));
     });
-    grid.innerHTML = filtered.map(cardTemplate).join("");
+    const mode = getCertificateOrderMode(certificates);
+    grid.innerHTML = getCertificateGroups(filtered, mode).map(group => `
+      <section class="cert-category-section" data-category-key="${escapeHtml(group.key)}">
+        <h2 class="cert-category-heading">${escapeHtml(group.label)}</h2>
+        <div class="cert-category-grid">${group.certificates.map(cardTemplate).join("")}</div>
+      </section>`).join("");
     statusEl.textContent = filtered.length
       ? `${filtered.length} certificado(s) encontrado(s).`
       : "Nenhum certificado encontrado.";
@@ -496,19 +609,55 @@
     });
   }
 
+  function isOrderingColumnMissing(error) {
+    if (!error) return false;
+    const detail = [error.message, error.details, error.hint].filter(Boolean).join(" ").toLowerCase();
+    const mentionsOrderingColumn = detail.includes(ORDER_COLUMN) || detail.includes(ORDER_MODE_COLUMN);
+    return mentionsOrderingColumn &&
+      (error.code === "42703" || error.code === "PGRST204" || detail.includes("schema cache"));
+  }
+
+  function orderingColumnsRequiredMessage() {
+    return "A organização por categoria exige as colunas public.certificados.ordem_exibicao e public.certificados.modo_ordenacao. Execute o SQL de migração e recarregue o painel.";
+  }
+
+  async function fetchCertificatesInDisplayOrder() {
+    const ordered = await db.from(TABLE_NAME).select("*")
+      .order(ORDER_MODE_COLUMN, { ascending: true })
+      .order(ORDER_COLUMN, { ascending: true })
+      .order("created_at", { ascending: false });
+    if (!ordered.error) {
+      return { data: ordered.data || [], error: null, hasOrderingColumns: true };
+    }
+    if (!isOrderingColumnMissing(ordered.error)) {
+      return { data: null, error: ordered.error, hasOrderingColumns: null };
+    }
+
+    const legacy = await db.from(TABLE_NAME).select("*").order("created_at", { ascending: false });
+    return {
+      data: legacy.data || [],
+      error: legacy.error,
+      hasOrderingColumns: false,
+      orderingColumnsError: ordered.error
+    };
+  }
+
   async function loadPublicCertificates() {
     if (!db) {
       statusEl.textContent = "Não foi possível conectar ao Supabase.";
       return;
     }
     statusEl.textContent = "Carregando certificados...";
-    const { data, error } = await db.from(TABLE_NAME).select("*").order("created_at", { ascending: false });
-    if (error) {
-      console.error("Erro ao carregar certificados:", error);
+    const result = await fetchCertificatesInDisplayOrder();
+    if (result.error) {
+      console.error("Erro ao carregar certificados:", result.error);
       statusEl.textContent = "Não foi possível carregar os certificados. Verifique as permissões do Supabase.";
       return;
     }
-    certificates = data || [];
+    if (!result.hasOrderingColumns) {
+      console.warn("Colunas de organização ausentes; exibindo categorias e formações pela data até a migração SQL.");
+    }
+    certificates = result.data;
     renderPublicCertificates();
   }
 
@@ -525,15 +674,422 @@
     return db.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  async function refreshAdminList() {
-    if (!adminList || !window.adminSession) return;
-    const { data, error } = await db.from(TABLE_NAME).select("*").order("created_at", { ascending: false });
-    if (error) {
-      console.error("Erro ao carregar certificados administrativos:", error);
-      adminList.textContent = "Não foi possível carregar os certificados.";
+  function determineOrderMode(rows) {
+    if (!rows.length) return { mode: "automatico", needsSync: false };
+    const allManual = rows.every(cert => cert[ORDER_MODE_COLUMN] === "manual");
+    const allAutomatic = rows.every(cert => cert[ORDER_MODE_COLUMN] === "automatico");
+    return {
+      mode: allManual ? "manual" : "automatico",
+      needsSync: !allManual && !allAutomatic
+    };
+  }
+
+  function nextCategoryOrder(category, excludedId) {
+    const key = getCategoryKey(category);
+    let highest = -1;
+    certificates.forEach(certificate => {
+      if (getCategoryKey(certificate.categoria) !== key ||
+          (excludedId !== null && String(certificate.id) === String(excludedId))) return;
+      const position = certificate[ORDER_COLUMN];
+      const numericPosition = Number(position);
+      if (position !== null && position !== "" && Number.isFinite(numericPosition)) {
+        highest = Math.max(highest, numericPosition);
+      }
+    });
+    return highest + 1;
+  }
+
+  function getCategoryOrderList(group) {
+    return group.querySelector(".cert-order-category-list");
+  }
+
+  function getCategoryOrderIds(list) {
+    return [...list.querySelectorAll(".cert-order-item")]
+      .map(row => row.dataset.certificateOrderId);
+  }
+
+  function hasUnsavedCategoryOrders() {
+    if (!certificateOrderList) return false;
+    return [...certificateOrderList.querySelectorAll(".cert-order-category-list")].some(list => {
+      const key = list.dataset.categoryKey;
+      const current = getCategoryOrderIds(list);
+      const saved = savedCategoryOrders.get(key) || [];
+      return current.length !== saved.length || current.some((id, index) => id !== saved[index]);
+    });
+  }
+
+  function updateOrderModeControls() {
+    if (!certificateOrderMode || !certificateOrderModeSave) return;
+    const unavailable = orderingColumnsAvailable !== true || certificates.length === 0;
+    certificateOrderMode.disabled = unavailable || savingOrderMode || hasUnsavedCategoryOrders();
+    certificateOrderModeSave.disabled = unavailable || savingOrderMode ||
+      (certificateOrderMode.value === currentOrderMode && !orderModeNeedsSync);
+    const description = document.getElementById("cert-order-mode-description");
+    if (description) {
+      description.textContent = certificateOrderMode.value === "manual"
+        ? "Ordem manual por categoria. Cada grupo tem seu próprio salvamento."
+        : "Automática: as formações mais recentes aparecem primeiro dentro de cada categoria.";
+    }
+  }
+
+  function updateCertificateOrderControls() {
+    if (!certificateOrderList) return;
+    const modeIsManual = currentOrderMode === "manual" && certificateOrderMode &&
+      certificateOrderMode.value === "manual";
+
+    certificateOrderList.querySelectorAll(".cert-order-category").forEach(group => {
+      const key = group.dataset.categoryKey;
+      const list = getCategoryOrderList(group);
+      const rows = [...list.querySelectorAll(".cert-order-item")];
+      const saving = savingCategories.has(key);
+      rows.forEach((row, index) => {
+        const position = row.querySelector("[data-order-position]");
+        if (position) position.textContent = String(index + 1);
+        row.draggable = orderingColumnsAvailable === true && modeIsManual && !saving && !savingOrderMode;
+        row.setAttribute("aria-disabled", String(!modeIsManual || saving || savingOrderMode));
+        row.querySelectorAll("[data-order-move]").forEach(button => {
+          const direction = Number(button.dataset.orderMove);
+          button.disabled = orderingColumnsAvailable !== true || !modeIsManual || saving || savingOrderMode ||
+            (direction < 0 && index === 0) ||
+            (direction > 0 && index === rows.length - 1);
+        });
+      });
+
+      const current = getCategoryOrderIds(list);
+      const saved = savedCategoryOrders.get(key) || [];
+      const changed = current.length !== saved.length || current.some((id, index) => id !== saved[index]);
+      const saveButton = group.querySelector("[data-save-category-order]");
+      if (saveButton) {
+        saveButton.disabled = orderingColumnsAvailable !== true || !modeIsManual ||
+          saving || savingOrderMode || !changed;
+      }
+    });
+    updateOrderModeControls();
+  }
+
+  function updateCertificateOrderDraft() {
+    updateCertificateOrderControls();
+    if (orderingColumnsAvailable !== true || savingOrderMode) return;
+    if (hasUnsavedCategoryOrders()) {
+      setMessage("cert-order-message", "Há alterações manuais não salvas. Salve a categoria antes de trocar o modo.");
+    } else if (!orderModeNeedsSync && certificateOrderMode &&
+        certificateOrderMode.value === currentOrderMode) {
+      setMessage("cert-order-message", "");
+    }
+  }
+
+  function createOrderMoveButton(label, direction, title) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn--ghost";
+    button.dataset.orderMove = String(direction);
+    button.setAttribute("aria-label", title);
+    button.textContent = label;
+    return button;
+  }
+
+  function createCertificateOrderRow(certificate, index, categoryKey) {
+    const row = document.createElement("li");
+    row.className = "cert-order-item";
+    row.dataset.certificateOrderId = String(certificate.id);
+    row.dataset.categoryKey = categoryKey;
+    row.setAttribute("aria-label", `Formação ${index + 1}: ${certificate.titulo || "sem título"}`);
+
+    const position = document.createElement("span");
+    position.className = "cert-order-position";
+    position.dataset.orderPosition = "";
+    position.textContent = String(index + 1);
+
+    const grip = document.createElement("span");
+    grip.className = "cert-order-grip";
+    grip.setAttribute("aria-hidden", "true");
+
+    const details = document.createElement("span");
+    details.className = "cert-order-details";
+    const title = document.createElement("strong");
+    title.textContent = certificate.titulo || "Formação sem título";
+    const metadata = document.createElement("small");
+    metadata.textContent = [
+      certificate.instituicao,
+      formatCargaHoraria(certificate.carga_horaria)
+    ].filter(Boolean).join(" · ");
+    details.append(title, metadata);
+
+    const actions = document.createElement("span");
+    actions.className = "cert-order-actions";
+    actions.append(
+      createOrderMoveButton("Subir", -1, `Mover ${title.textContent} para cima`),
+      createOrderMoveButton("Descer", 1, `Mover ${title.textContent} para baixo`)
+    );
+    row.append(position, grip, details, actions);
+    return row;
+  }
+
+  function createCertificateOrderGroup(group) {
+    const section = document.createElement("section");
+    section.className = "cert-order-category";
+    section.dataset.categoryKey = group.key;
+
+    const heading = document.createElement("div");
+    heading.className = "cert-order-category-heading";
+    const titleContainer = document.createElement("div");
+    const title = document.createElement("h4");
+    title.textContent = group.label;
+    const count = document.createElement("small");
+    count.textContent = `${group.certificates.length} ${group.certificates.length === 1 ? "formação" : "formações"}`;
+    titleContainer.append(title, count);
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.className = "btn btn--ghost cert-order-category-save";
+    saveButton.dataset.saveCategoryOrder = group.key;
+    saveButton.textContent = "Salvar ordem desta categoria";
+    heading.append(titleContainer, saveButton);
+
+    const list = document.createElement("ol");
+    list.className = "cert-order-category-list";
+    list.dataset.categoryKey = group.key;
+    list.setAttribute("aria-label", `Formações da categoria ${group.label}`);
+    group.certificates.forEach((certificate, index) => {
+      list.appendChild(createCertificateOrderRow(certificate, index, group.key));
+    });
+
+    section.append(heading, list);
+    return section;
+  }
+
+  function renderCertificateOrderGroups(mode) {
+    certificateOrderList.replaceChildren();
+    const groups = getCertificateGroups(certificates, mode);
+    groups.forEach(group => certificateOrderList.appendChild(createCertificateOrderGroup(group)));
+
+    if (!groups.length) {
+      const empty = document.createElement("p");
+      empty.className = "admin-empty";
+      empty.textContent = "Nenhuma formação cadastrada.";
+      certificateOrderList.appendChild(empty);
+    }
+  }
+
+  function renderCertificateOrder() {
+    if (!certificateOrderList) return;
+    savedCategoryOrders = new Map(
+      getCertificateGroups(certificates, "manual")
+        .map(group => [group.key, group.certificates.map(cert => String(cert.id))])
+    );
+
+    if (orderingColumnsAvailable === true) {
+      const modeState = determineOrderMode(certificates);
+      currentOrderMode = modeState.mode;
+      orderModeNeedsSync = modeState.needsSync;
+      if (certificateOrderMode) certificateOrderMode.value = currentOrderMode;
+    } else {
+      currentOrderMode = "automatico";
+      orderModeNeedsSync = false;
+      if (certificateOrderMode) certificateOrderMode.value = "automatico";
+    }
+
+    const displayMode = certificateOrderMode ? certificateOrderMode.value : currentOrderMode;
+    renderCertificateOrderGroups(displayMode);
+
+    if (orderingColumnsAvailable !== true) {
+      setMessage("cert-order-message", orderingColumnsRequiredMessage(), true);
+    } else if (orderModeNeedsSync) {
+      setMessage("cert-order-message", "O modo salvo está inconsistente entre formações. Salve o modo escolhido para sincronizar todas as categorias.", true);
+    } else {
+      setMessage("cert-order-message", "");
+    }
+    updateCertificateOrderControls();
+  }
+
+  function clearCertificateDropMarkers() {
+    if (!certificateOrderList) return;
+    certificateOrderList.querySelectorAll(".is-drop-before, .is-drop-after").forEach(row => {
+      row.classList.remove("is-drop-before", "is-drop-after");
+    });
+  }
+
+  function handleOrderModeChange() {
+    if (hasUnsavedCategoryOrders()) {
+      certificateOrderMode.value = currentOrderMode;
+      setMessage("cert-order-message", "Salve a ordem manual pendente antes de alterar o modo.", true);
+      updateCertificateOrderControls();
       return;
     }
-    certificates = data || [];
+    setMessage("cert-order-message", certificateOrderMode.value === currentOrderMode && !orderModeNeedsSync
+      ? ""
+      : "Modo selecionado. Salve o modo para aplicá-lo à página pública.");
+    renderCertificateOrderGroups(certificateOrderMode.value);
+    updateCertificateOrderControls();
+  }
+
+  function initializeCertificateOrderControls() {
+    if (!certificateOrderList) return;
+
+    certificateOrderList.addEventListener("click", event => {
+      const saveButton = event.target.closest("[data-save-category-order]");
+      if (saveButton) {
+        saveCategoryOrder(saveButton.dataset.saveCategoryOrder);
+        return;
+      }
+      const button = event.target.closest("[data-order-move]");
+      if (!button || currentOrderMode !== "manual" || savingOrderMode) return;
+      const row = button.closest(".cert-order-item");
+      const list = button.closest(".cert-order-category-list");
+      if (!row || !list) return;
+      const direction = Number(button.dataset.orderMove);
+      const neighbor = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!neighbor || !neighbor.classList.contains("cert-order-item")) return;
+      if (direction < 0) list.insertBefore(row, neighbor);
+      else list.insertBefore(neighbor, row);
+      updateCertificateOrderDraft();
+    });
+
+    certificateOrderList.addEventListener("dragstart", event => {
+      const row = event.target.closest(".cert-order-item");
+      const list = row && row.closest(".cert-order-category-list");
+      if (!row || !list || currentOrderMode !== "manual" || savingOrderMode ||
+          savingCategories.has(list.dataset.categoryKey) || event.target.closest("button")) {
+        event.preventDefault();
+        return;
+      }
+      row.classList.add("is-dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", row.dataset.certificateOrderId);
+      }
+    });
+
+    certificateOrderList.addEventListener("dragover", event => {
+      event.preventDefault();
+      const dragged = certificateOrderList.querySelector(".is-dragging");
+      const target = event.target.closest(".cert-order-item");
+      if (!dragged || !target || dragged === target) return;
+      const sourceList = dragged.closest(".cert-order-category-list");
+      const targetList = target.closest(".cert-order-category-list");
+      if (sourceList !== targetList) return;
+
+      const after = event.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2;
+      clearCertificateDropMarkers();
+      target.classList.add(after ? "is-drop-after" : "is-drop-before");
+      if (after && target.nextElementSibling !== dragged) {
+        targetList.insertBefore(dragged, target.nextElementSibling);
+      } else if (!after && target !== dragged.nextElementSibling) {
+        targetList.insertBefore(dragged, target);
+      }
+    });
+
+    certificateOrderList.addEventListener("drop", event => {
+      event.preventDefault();
+      clearCertificateDropMarkers();
+      updateCertificateOrderDraft();
+    });
+
+    certificateOrderList.addEventListener("dragend", event => {
+      const row = event.target.closest(".cert-order-item");
+      if (row) row.classList.remove("is-dragging");
+      clearCertificateDropMarkers();
+      updateCertificateOrderDraft();
+    });
+
+    if (certificateOrderMode) {
+      certificateOrderMode.addEventListener("change", handleOrderModeChange);
+    }
+    if (certificateOrderModeSave) {
+      certificateOrderModeSave.addEventListener("click", saveCertificateOrderMode);
+    }
+  }
+
+  async function saveCategoryOrder(categoryKey) {
+    if (orderingColumnsAvailable !== true || currentOrderMode !== "manual" ||
+        savingCategories.has(categoryKey) || savingOrderMode) return;
+    const group = [...certificateOrderList.querySelectorAll(".cert-order-category")]
+      .find(categoryGroup => categoryGroup.dataset.categoryKey === categoryKey);
+    const list = group && getCategoryOrderList(group);
+    if (!list) return;
+
+    const orderIds = getCategoryOrderIds(list);
+    const saved = savedCategoryOrders.get(categoryKey) || [];
+    if (orderIds.length === saved.length && orderIds.every((id, index) => id === saved[index])) return;
+
+    savingCategories.add(categoryKey);
+    setMessage("cert-order-message", `Salvando a ordem da categoria "${group.querySelector("h4").textContent}"...`);
+    updateCertificateOrderControls();
+
+    try {
+      for (let index = 0; index < orderIds.length; index += 1) {
+        const { error } = await db.from(TABLE_NAME)
+          .update({ [ORDER_COLUMN]: index })
+          .eq("id", orderIds[index])
+          .select("id")
+          .single();
+        if (error) throw error;
+      }
+
+      const refreshed = await refreshAdminList();
+      if (!refreshed) throw new Error("A ordem foi enviada, mas não foi possível atualizar o painel.");
+      setMessage("cert-order-message", `Ordem da categoria "${group.querySelector("h4").textContent}" salva.`);
+    } catch (error) {
+      console.error("Erro ao salvar a ordem da categoria:", error);
+      await refreshAdminList();
+      setMessage("cert-order-message", isOrderingColumnMissing(error)
+        ? orderingColumnsRequiredMessage()
+        : `Não foi possível salvar esta categoria: ${error.message || "erro desconhecido"}`, true);
+    } finally {
+      savingCategories.delete(categoryKey);
+      updateCertificateOrderControls();
+    }
+  }
+
+  async function saveCertificateOrderMode() {
+    if (orderingColumnsAvailable !== true || savingOrderMode || !certificates.length) return;
+    if (hasUnsavedCategoryOrders()) {
+      setMessage("cert-order-message", "Salve a ordem manual pendente antes de alterar o modo.", true);
+      return;
+    }
+
+    const nextMode = certificateOrderMode.value;
+    if (nextMode === currentOrderMode && !orderModeNeedsSync) return;
+    savingOrderMode = true;
+    setMessage("cert-order-message", "Salvando o modo de ordenação...");
+    updateCertificateOrderControls();
+
+    try {
+      const { error } = await db.from(TABLE_NAME)
+        .update({ [ORDER_MODE_COLUMN]: nextMode })
+        .not("id", "is", null);
+      if (error) throw error;
+      const refreshed = await refreshAdminList();
+      if (!refreshed) throw new Error("O modo foi enviado, mas não foi possível atualizar o painel.");
+      setMessage("cert-order-message", nextMode === "manual"
+        ? "Modo manual salvo. Cada categoria mantém sua própria sequência."
+        : "Modo automático salvo. As formações mais recentes aparecem primeiro em cada categoria.");
+    } catch (error) {
+      console.error("Erro ao salvar o modo de ordenação:", error);
+      await refreshAdminList();
+      setMessage("cert-order-message", isOrderingColumnMissing(error)
+        ? orderingColumnsRequiredMessage()
+        : `Não foi possível salvar o modo: ${error.message || "erro desconhecido"}`, true);
+    } finally {
+      savingOrderMode = false;
+      updateCertificateOrderControls();
+    }
+  }
+
+  async function refreshAdminList() {
+    if (!adminList || !window.adminSession) return false;
+    const result = await fetchCertificatesInDisplayOrder();
+    if (result.error) {
+      console.error("Erro ao carregar certificados administrativos:", result.error);
+      adminList.textContent = "Não foi possível carregar os certificados.";
+      setMessage("cert-order-message", "Não foi possível carregar as formações para organizar.", true);
+      if (certificateOrderMode) certificateOrderMode.disabled = true;
+      if (certificateOrderModeSave) certificateOrderModeSave.disabled = true;
+      return false;
+    }
+
+    certificates = result.data;
+    orderingColumnsAvailable = result.hasOrderingColumns;
     adminList.innerHTML = certificates.map(cert => `
       <div class="admin-row">
         <div><strong>${escapeHtml(cert.titulo)}</strong><br><small>${escapeHtml([
@@ -545,6 +1101,9 @@
           <button class="btn btn--ghost" data-cert-delete="${escapeHtml(cert.id)}" type="button">Excluir</button>
         </div>
       </div>`).join("") || '<p class="admin-empty">Nenhum certificado cadastrado.</p>';
+    renderCertificateOrder();
+    updateCategories();
+    return true;
   }
 
   async function fetchAdminModules(certificateId) {
@@ -984,8 +1543,12 @@
     adminInitialized = true;
     createModuleEditor();
     renderModuleEditor();
+    initializeCertificateOrderControls();
     document.getElementById("cert-hours").addEventListener("input", updateHoursPreview);
     updateHoursPreview();
+    document.getElementById("cert-category").addEventListener("blur", event => {
+      event.target.value = canonicalCategoryName(event.target.value);
+    });
 
     certForm.addEventListener("invalid", event => {
       const card = event.target.closest(".cert-module-card");
@@ -1009,6 +1572,7 @@
         const imageFile = document.getElementById("cert-image").files[0] || null;
         const pdfFile = document.getElementById("cert-pdf").files[0];
         const existing = editingCertificate || {};
+        const category = canonicalCategoryName(document.getElementById("cert-category").value);
         if (!imageFile && !safeUrl(existing.link_imagem)) {
           throw new Error("Selecione uma imagem para o certificado.");
         }
@@ -1019,13 +1583,19 @@
         const payload = {
           titulo: document.getElementById("cert-title").value.trim(),
           instituicao: document.getElementById("cert-institution").value.trim(),
-          categoria: document.getElementById("cert-category").value.trim() || null,
+          categoria: category || null,
           carga_horaria: document.getElementById("cert-hours").value.trim() || null,
           descricao: document.getElementById("cert-description").value.trim() || null,
           link_imagem: imageUrl,
           link_pdf: pdfUrl,
           data_conclusao: existing.data_conclusao || null
         };
+        if (orderingColumnsAvailable === true) {
+          const categoryChanged = !editingId ||
+            getCategoryKey(existing.categoria) !== getCategoryKey(category);
+          if (categoryChanged) payload[ORDER_COLUMN] = nextCategoryOrder(category, editingId);
+          if (!editingId) payload[ORDER_MODE_COLUMN] = currentOrderMode;
+        }
         let certificateId = editingId;
         if (editingId) {
           const { error } = await db.from(TABLE_NAME).update(payload).eq("id", editingId);

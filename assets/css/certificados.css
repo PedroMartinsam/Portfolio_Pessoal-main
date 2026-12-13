@@ -45,6 +45,24 @@
 
 /* Grade com largura fixa, sem esticar um único certificado */
 .cert-grid {
+  display: block;
+}
+
+.cert-category-section {
+  margin-bottom: 46px;
+}
+
+.cert-category-heading {
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line, #ddd);
+  font-family: var(--mono);
+  font-size: clamp(1.05rem, 2.5vw, 1.4rem);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.cert-category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 300px));
   justify-content: center;
