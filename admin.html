@@ -111,6 +111,25 @@
           <p class="form-message" id="cert-order-message" role="status" aria-live="polite"></p>
           <div id="cert-order-list" class="cert-order-categories" aria-label="Categorias e ordem das formações"></div>
         </section>
+
+        <section class="admin-card category-order-panel" aria-labelledby="category-order-title">
+          <div class="category-order-heading">
+            <div>
+              <h3 id="category-order-title">Ordenação das categorias</h3>
+              <p>Arraste as categorias para definir a ordem exibida na página pública.</p>
+            </div>
+            <div class="admin-actions category-order-actions">
+              <button class="btn btn--primary" id="category-order-save" type="button" disabled>
+                Salvar ordem
+              </button>
+              <button class="btn btn--ghost" id="category-order-cancel" type="button" disabled>
+                Cancelar alterações
+              </button>
+            </div>
+          </div>
+          <p class="form-message" id="category-order-message" role="status" aria-live="polite"></p>
+          <ol id="category-order-list" class="category-order-list" aria-label="Ordem das categorias"></ol>
+        </section>
       </section>
 
       <section id="section-projetos" class="admin-module" data-admin-section="projetos"

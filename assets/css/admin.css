@@ -239,6 +239,127 @@
   margin-top: 28px;
 }
 
+.category-order-panel {
+  margin-top: 28px;
+}
+
+.category-order-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.category-order-heading h3 {
+  margin-bottom: 5px;
+}
+
+.category-order-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.category-order-actions {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.category-order-actions .btn {
+  cursor: pointer;
+}
+
+.category-order-actions .btn:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.category-order-list {
+  display: grid;
+  gap: 9px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  cursor: grab;
+}
+
+.category-order-item:active {
+  cursor: grabbing;
+}
+
+.category-order-item.is-dragging {
+  opacity: .45;
+}
+
+.category-order-item.is-drop-before {
+  border-top: 2px solid var(--accent);
+}
+
+.category-order-item.is-drop-after {
+  border-bottom: 2px solid var(--accent);
+}
+
+.category-order-item[aria-disabled="true"] {
+  cursor: default;
+}
+
+.category-order-position {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .82rem;
+}
+
+.category-order-grip {
+  width: 12px;
+  height: 16px;
+  flex: 0 0 12px;
+  background-image: radial-gradient(var(--muted) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+  cursor: grab;
+  user-select: none;
+}
+
+.category-order-name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.category-order-moves {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.category-order-moves .btn {
+  padding: 7px 10px;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.category-order-moves .btn:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 .cert-order-heading {
   display: flex;
   align-items: flex-start;
@@ -549,6 +670,33 @@
 
   .cert-order-heading {
     flex-direction: column;
+  }
+
+  .category-order-heading {
+    flex-direction: column;
+  }
+
+  .category-order-actions {
+    width: 100%;
+  }
+
+  .category-order-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .category-order-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .category-order-name {
+    flex-basis: calc(100% - 88px);
+  }
+
+  .category-order-moves {
+    width: 100%;
+    padding-left: 46px;
   }
 
   .cert-order-mode-controls {

@@ -6,6 +6,7 @@
   const TABLE_NAME = "certificados";
   const ORDER_COLUMN = "ordem_exibicao";
   const ORDER_MODE_COLUMN = "modo_ordenacao";
+  const CATEGORY_ORDER_TABLE = "certificados_categorias_ordem";
   const MODULE_TABLE = "certificado_modulos";
   const MODULE_ITEM_TABLE = "certificado_modulo_itens";
   const db = window.adminSupabase ||
@@ -28,6 +29,12 @@
   let orderingColumnsAvailable = null;
   let currentOrderMode = "automatico";
   let orderModeNeedsSync = false;
+  let categoryOrderRecords = [];
+  let savedCategoryOrderKeys = [];
+  let categoryOrderDraftKeys = [];
+  let categoryOrderAvailable = null;
+  let savingCategoryOrder = false;
+  let categoryOrderNeedsPersistence = false;
   let savedCategoryOrders = new Map();
   let savingCategories = new Set();
   let savingOrderMode = false;
@@ -138,6 +145,50 @@
     return normalizeCategoryName(value) || "Sem categoria";
   }
 
+  function getUniqueCategoryNames(items = certificates) {
+    const categories = new Map();
+    items.forEach(certificate => {
+      const name = normalizeCategoryName(certificate.categoria);
+      const key = getCategoryKey(name);
+      if (key && !categories.has(key)) categories.set(key, name);
+    });
+    return [...categories.values()];
+  }
+
+  function compareCategoryNames(first, second) {
+    return first.localeCompare(second, "pt-BR");
+  }
+
+  function getOrderedCategoryNames() {
+    const categories = getUniqueCategoryNames();
+    const namesByKey = new Map(categories.map(name => [getCategoryKey(name), name]));
+
+    if (!categoryOrderRecords.length) {
+      const initialOrder = categories.sort(compareCategoryNames);
+      const developmentIndex = initialOrder.findIndex(name =>
+        getCategoryKey(name) === getCategoryKey("Desenvolvimento"));
+      if (developmentIndex > 0) initialOrder.unshift(initialOrder.splice(developmentIndex, 1)[0]);
+      return initialOrder;
+    }
+
+    const orderedKeys = [...categoryOrderRecords]
+      .sort((first, second) => Number(first.ordem) - Number(second.ordem))
+      .map(row => row.categoria_key);
+    const ordered = [];
+    const seen = new Set();
+    orderedKeys.forEach(key => {
+      if (namesByKey.has(key) && !seen.has(key)) {
+        ordered.push(namesByKey.get(key));
+        seen.add(key);
+      }
+    });
+    categories.forEach(name => {
+      const key = getCategoryKey(name);
+      if (!seen.has(key)) ordered.push(name);
+    });
+    return ordered;
+  }
+
   function canonicalCategoryName(value) {
     const category = normalizeCategoryName(value);
     if (!category) return "";
@@ -166,8 +217,11 @@
     return compareCreatedAt(first, second);
   }
 
-  function getCertificateGroups(items, mode) {
+  function getCertificateGroups(items, mode, orderedCategories) {
     const groups = new Map();
+    const categoryPositions = orderedCategories
+      ? new Map(orderedCategories.map((name, index) => [getCategoryKey(name), index]))
+      : null;
     items.forEach(certificate => {
       const key = getCategoryKey(certificate.categoria);
       if (!groups.has(key)) {
@@ -185,7 +239,16 @@
         ...group,
         certificates: group.certificates.sort(mode === "manual" ? compareManualOrder : compareCreatedAt)
       }))
-      .sort((first, second) => first.label.localeCompare(second.label, "pt-BR"));
+      .sort((first, second) => {
+        if (categoryPositions) {
+          const firstPosition = categoryPositions.get(first.key);
+          const secondPosition = categoryPositions.get(second.key);
+          if (firstPosition !== undefined && secondPosition !== undefined && firstPosition !== secondPosition) {
+            return firstPosition - secondPosition;
+          }
+        }
+        return compareCategoryNames(first.label, second.label);
+      });
   }
 
   function getCertificateOrderMode(items) {
@@ -195,14 +258,7 @@
   }
 
   function updateCategories() {
-    const categoryMap = new Map();
-    certificates.forEach(cert => {
-      const category = normalizeCategoryName(cert.categoria);
-      if (category && !categoryMap.has(getCategoryKey(category))) {
-        categoryMap.set(getCategoryKey(category), category);
-      }
-    });
-    const categories = [...categoryMap.values()].sort((first, second) => first.localeCompare(second, "pt-BR"));
+    const categories = getOrderedCategoryNames();
 
     if (filterEl) {
       const selectedKey = getCategoryKey(filterEl.value);
@@ -239,7 +295,7 @@
         (!category || getCategoryKey(cert.categoria) === getCategoryKey(category));
     });
     const mode = getCertificateOrderMode(certificates);
-    grid.innerHTML = getCertificateGroups(filtered, mode).map(group => `
+    grid.innerHTML = getCertificateGroups(filtered, mode, getOrderedCategoryNames()).map(group => `
       <section class="cert-category-section" data-category-key="${escapeHtml(group.key)}">
         <h2 class="cert-category-heading">${escapeHtml(group.label)}</h2>
         <div class="cert-category-grid">${group.certificates.map(cardTemplate).join("")}</div>
@@ -621,6 +677,64 @@
     return "A organização por categoria exige as colunas public.certificados.ordem_exibicao e public.certificados.modo_ordenacao. Execute o SQL de migração e recarregue o painel.";
   }
 
+  function categoryOrderMigrationMessage() {
+    return "A ordenação das categorias exige a tabela public.certificados_categorias_ordem. Execute supabase-certificados-categorias-ordem.sql e recarregue o painel.";
+  }
+
+  async function fetchCategoryOrderRecords() {
+    const { data, error } = await db.from(CATEGORY_ORDER_TABLE)
+      .select("categoria_key,categoria,ordem")
+      .order("ordem", { ascending: true })
+      .order("categoria_key", { ascending: true });
+    if (error) throw error;
+
+    const seen = new Set();
+    return (data || []).map(row => {
+      const key = getCategoryKey(row.categoria_key);
+      const order = Number(row.ordem);
+      if (!key || key !== row.categoria_key || seen.has(key) ||
+          !Number.isInteger(order) || order < 0) {
+        throw new Error("A tabela de ordenação das categorias contém dados inválidos.");
+      }
+      seen.add(key);
+      return {
+        categoria_key: key,
+        categoria: normalizeCategoryName(row.categoria),
+        ordem: order
+      };
+    });
+  }
+
+  async function appendNewCategoryOrderRecords() {
+    const knownKeys = new Set(categoryOrderRecords.map(row => row.categoria_key));
+    const newCategories = getUniqueCategoryNames()
+      .filter(name => !knownKeys.has(getCategoryKey(name)));
+    if (!newCategories.length) {
+      categoryOrderNeedsPersistence = false;
+      return;
+    }
+
+    if (!categoryOrderRecords.length) {
+      newCategories.sort(compareCategoryNames);
+      const developmentIndex = newCategories.findIndex(name =>
+        getCategoryKey(name) === getCategoryKey("Desenvolvimento"));
+      if (developmentIndex > 0) newCategories.unshift(newCategories.splice(developmentIndex, 1)[0]);
+    }
+
+    const highestOrder = categoryOrderRecords.reduce((highest, row) =>
+      Math.max(highest, Number(row.ordem)), -1);
+    const rows = newCategories.map((name, index) => ({
+      categoria_key: getCategoryKey(name),
+      categoria: name,
+      ordem: highestOrder + index + 1
+    }));
+    const { error } = await db.from(CATEGORY_ORDER_TABLE)
+      .upsert(rows, { onConflict: "categoria_key" });
+    if (error) throw error;
+    categoryOrderRecords = [...categoryOrderRecords, ...rows];
+    categoryOrderNeedsPersistence = false;
+  }
+
   async function fetchCertificatesInDisplayOrder() {
     const ordered = await db.from(TABLE_NAME).select("*")
       .order(ORDER_MODE_COLUMN, { ascending: true })
@@ -658,6 +772,12 @@
       console.warn("Colunas de organização ausentes; exibindo categorias e formações pela data até a migração SQL.");
     }
     certificates = result.data;
+    try {
+      categoryOrderRecords = await fetchCategoryOrderRecords();
+    } catch (error) {
+      categoryOrderRecords = [];
+      console.warn("Não foi possível carregar a ordem persistida das categorias:", error);
+    }
     renderPublicCertificates();
   }
 
@@ -902,6 +1022,254 @@
     updateCertificateOrderControls();
   }
 
+  function hasUnsavedCategoryOrder() {
+    return categoryOrderNeedsPersistence ||
+      categoryOrderDraftKeys.length !== savedCategoryOrderKeys.length ||
+      categoryOrderDraftKeys.some((key, index) => key !== savedCategoryOrderKeys[index]);
+  }
+
+  function createCategoryOrderRow(name, index, total) {
+    const key = getCategoryKey(name);
+    const row = document.createElement("li");
+    row.className = "category-order-item";
+    row.dataset.categoryKey = key;
+    row.draggable = categoryOrderAvailable === true && !savingCategoryOrder;
+    row.setAttribute("aria-label", `Categoria ${index + 1}: ${name}`);
+    row.setAttribute("aria-posinset", String(index + 1));
+    row.setAttribute("aria-setsize", String(total));
+
+    const position = document.createElement("span");
+    position.className = "category-order-position";
+    position.dataset.categoryOrderPosition = "";
+    position.textContent = String(index + 1);
+
+    const grip = document.createElement("span");
+    grip.className = "category-order-grip";
+    grip.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("strong");
+    label.className = "category-order-name";
+    label.textContent = name;
+
+    const moves = document.createElement("span");
+    moves.className = "category-order-moves";
+    [-1, 1].forEach(direction => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn--ghost";
+      button.dataset.categoryOrderMove = String(direction);
+      button.disabled = categoryOrderAvailable !== true || savingCategoryOrder ||
+        (direction < 0 && index === 0) || (direction > 0 && index === total - 1);
+      button.textContent = direction < 0 ? "Subir" : "Descer";
+      button.setAttribute("aria-label",
+        `Mover ${name} ${direction < 0 ? "para cima" : "para baixo"}`);
+      moves.appendChild(button);
+    });
+
+    row.append(position, grip, label, moves);
+    row.setAttribute("aria-disabled", String(categoryOrderAvailable !== true || savingCategoryOrder));
+    return row;
+  }
+
+  function renderCategoryOrderItems() {
+    const list = document.getElementById("category-order-list");
+    if (!list) return;
+    const namesByKey = new Map(getUniqueCategoryNames().map(name => [getCategoryKey(name), name]));
+    const names = categoryOrderDraftKeys
+      .filter(key => namesByKey.has(key))
+      .map(key => namesByKey.get(key));
+    list.replaceChildren();
+    names.forEach((name, index) => {
+      list.appendChild(createCategoryOrderRow(name, index, names.length));
+    });
+    if (!names.length) {
+      const empty = document.createElement("li");
+      empty.className = "admin-empty";
+      empty.textContent = "Nenhuma categoria com certificados cadastrados.";
+      list.appendChild(empty);
+    }
+  }
+
+  function updateCategoryOrderControls() {
+    const saveButton = document.getElementById("category-order-save");
+    const cancelButton = document.getElementById("category-order-cancel");
+    const unavailable = categoryOrderAvailable !== true;
+    const changed = hasUnsavedCategoryOrder();
+    if (saveButton) saveButton.disabled = unavailable || savingCategoryOrder || !changed;
+    if (cancelButton) cancelButton.disabled = savingCategoryOrder || !changed;
+  }
+
+  function renderCategoryOrder(preserveDraft = false, previousDraft = categoryOrderDraftKeys) {
+    const orderedNames = getOrderedCategoryNames();
+    savedCategoryOrderKeys = orderedNames.map(getCategoryKey);
+
+    if (preserveDraft) {
+      const validKeys = new Set(savedCategoryOrderKeys);
+      const seen = new Set();
+      categoryOrderDraftKeys = previousDraft.filter(key => {
+        if (!validKeys.has(key) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      savedCategoryOrderKeys.forEach(key => {
+        if (!seen.has(key)) categoryOrderDraftKeys.push(key);
+      });
+    } else {
+      categoryOrderDraftKeys = [...savedCategoryOrderKeys];
+    }
+
+    renderCategoryOrderItems();
+    if (categoryOrderAvailable === false) {
+      setMessage("category-order-message", categoryOrderMigrationMessage(), true);
+    }
+    updateCategoryOrderControls();
+  }
+
+  function clearCategoryDropMarkers() {
+    document.querySelectorAll("#category-order-list .is-drop-before, #category-order-list .is-drop-after")
+      .forEach(row => row.classList.remove("is-drop-before", "is-drop-after"));
+  }
+
+  function syncCategoryOrderDraftFromList() {
+    const list = document.getElementById("category-order-list");
+    if (!list) return;
+    categoryOrderDraftKeys = [...list.querySelectorAll(".category-order-item")]
+      .map(row => row.dataset.categoryKey);
+    [...list.querySelectorAll(".category-order-item")].forEach((row, index) => {
+      const position = row.querySelector("[data-category-order-position]");
+      if (position) position.textContent = String(index + 1);
+      row.setAttribute("aria-posinset", String(index + 1));
+      row.setAttribute("aria-label",
+        `Categoria ${index + 1}: ${row.querySelector(".category-order-name").textContent}`);
+      row.querySelectorAll("[data-category-order-move]").forEach(button => {
+        const direction = Number(button.dataset.categoryOrderMove);
+        button.disabled = categoryOrderAvailable !== true || savingCategoryOrder ||
+          (direction < 0 && index === 0) ||
+          (direction > 0 && index === categoryOrderDraftKeys.length - 1);
+      });
+    });
+    updateCategoryOrderControls();
+  }
+
+  function initializeCategoryOrderControls() {
+    const list = document.getElementById("category-order-list");
+    const saveButton = document.getElementById("category-order-save");
+    const cancelButton = document.getElementById("category-order-cancel");
+    if (!list || !saveButton || !cancelButton) return;
+
+    list.addEventListener("click", event => {
+      const button = event.target.closest("[data-category-order-move]");
+      if (!button || categoryOrderAvailable !== true || savingCategoryOrder) return;
+      const row = button.closest(".category-order-item");
+      const direction = Number(button.dataset.categoryOrderMove);
+      const neighbor = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!neighbor || !neighbor.classList.contains("category-order-item")) return;
+      if (direction < 0) list.insertBefore(row, neighbor);
+      else list.insertBefore(neighbor, row);
+      syncCategoryOrderDraftFromList();
+    });
+
+    list.addEventListener("dragstart", event => {
+      const row = event.target.closest(".category-order-item");
+      if (!row || categoryOrderAvailable !== true || savingCategoryOrder ||
+          event.target.closest("button")) {
+        event.preventDefault();
+        return;
+      }
+      row.classList.add("is-dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", row.dataset.categoryKey);
+      }
+    });
+
+    list.addEventListener("dragover", event => {
+      event.preventDefault();
+      const dragged = list.querySelector(".is-dragging");
+      const target = event.target.closest(".category-order-item");
+      if (!dragged || !target || dragged === target) return;
+      const after = event.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2;
+      clearCategoryDropMarkers();
+      target.classList.add(after ? "is-drop-after" : "is-drop-before");
+      if (after && target.nextElementSibling !== dragged) {
+        list.insertBefore(dragged, target.nextElementSibling);
+      } else if (!after && target !== dragged.nextElementSibling) {
+        list.insertBefore(dragged, target);
+      }
+    });
+
+    list.addEventListener("drop", event => {
+      event.preventDefault();
+      clearCategoryDropMarkers();
+      syncCategoryOrderDraftFromList();
+    });
+
+    list.addEventListener("dragend", event => {
+      const row = event.target.closest(".category-order-item");
+      if (row) row.classList.remove("is-dragging");
+      clearCategoryDropMarkers();
+      syncCategoryOrderDraftFromList();
+    });
+
+    saveButton.addEventListener("click", saveCategoryOrder);
+    cancelButton.addEventListener("click", () => {
+      categoryOrderDraftKeys = [...savedCategoryOrderKeys];
+      renderCategoryOrderItems();
+      setMessage("category-order-message", "Alterações canceladas. A ordem salva foi restaurada.");
+      updateCategoryOrderControls();
+    });
+  }
+
+  async function saveCategoryOrder() {
+    if (categoryOrderAvailable !== true || savingCategoryOrder || !window.adminSession) return;
+    const categories = getUniqueCategoryNames();
+    const namesByKey = new Map(categories.map(name => [getCategoryKey(name), name]));
+    const keys = [...categoryOrderDraftKeys];
+    const uniqueKeys = new Set(keys);
+    if (keys.length !== categories.length || uniqueKeys.size !== keys.length ||
+        keys.some(key => !namesByKey.has(key))) {
+      setMessage("category-order-message", "A lista de categorias mudou. Recarregue o painel antes de salvar.", true);
+      return;
+    }
+    if (!hasUnsavedCategoryOrder()) return;
+
+    const activeRows = keys.map((key, index) => ({
+      categoria_key: key,
+      categoria: namesByKey.get(key),
+      ordem: index
+    }));
+    const activeKeys = new Set(keys);
+    const inactiveRows = categoryOrderRecords
+      .filter(row => !activeKeys.has(row.categoria_key))
+      .sort((first, second) => Number(first.ordem) - Number(second.ordem))
+      .map((row, index) => ({ ...row, ordem: activeRows.length + index }));
+    const rows = [...activeRows, ...inactiveRows];
+    savingCategoryOrder = true;
+    setMessage("category-order-message", "Salvando a ordem das categorias...");
+    updateCategoryOrderControls();
+
+    try {
+      const { error } = await db.from(CATEGORY_ORDER_TABLE)
+        .upsert(rows, { onConflict: "categoria_key" });
+      if (error) throw error;
+
+      categoryOrderRecords = rows;
+      categoryOrderNeedsPersistence = false;
+      savedCategoryOrderKeys = [...keys];
+      categoryOrderDraftKeys = [...keys];
+      renderCategoryOrderItems();
+      setMessage("category-order-message", "Ordem das categorias salva com sucesso.");
+    } catch (error) {
+      console.error("Erro ao salvar a ordem das categorias:", error);
+      setMessage("category-order-message",
+        `Não foi possível salvar a ordem das categorias: ${error.message || "erro desconhecido"}`, true);
+    } finally {
+      savingCategoryOrder = false;
+      renderCategoryOrderItems();
+      updateCategoryOrderControls();
+    }
+  }
+
   function clearCertificateDropMarkers() {
     if (!certificateOrderList) return;
     certificateOrderList.querySelectorAll(".is-drop-before, .is-drop-after").forEach(row => {
@@ -1078,6 +1446,8 @@
 
   async function refreshAdminList() {
     if (!adminList || !window.adminSession) return false;
+    const preserveCategoryDraft = hasUnsavedCategoryOrder();
+    const previousCategoryDraft = [...categoryOrderDraftKeys];
     const result = await fetchCertificatesInDisplayOrder();
     if (result.error) {
       console.error("Erro ao carregar certificados administrativos:", result.error);
@@ -1090,6 +1460,23 @@
 
     certificates = result.data;
     orderingColumnsAvailable = result.hasOrderingColumns;
+    try {
+      categoryOrderRecords = await fetchCategoryOrderRecords();
+      categoryOrderAvailable = true;
+      try {
+        await appendNewCategoryOrderRecords();
+      } catch (error) {
+        categoryOrderNeedsPersistence = true;
+        console.error("Erro ao registrar novas categorias no fim da ordem:", error);
+        setMessage("category-order-message",
+          `As novas categorias foram carregadas, mas não foi possível registrar sua posição: ${error.message || "erro desconhecido"}`,
+          true);
+      }
+    } catch (error) {
+      categoryOrderRecords = [];
+      categoryOrderAvailable = false;
+      console.error("Erro ao carregar a ordem das categorias:", error);
+    }
     adminList.innerHTML = certificates.map(cert => `
       <div class="admin-row">
         <div><strong>${escapeHtml(cert.titulo)}</strong><br><small>${escapeHtml([
@@ -1103,6 +1490,7 @@
       </div>`).join("") || '<p class="admin-empty">Nenhum certificado cadastrado.</p>';
     renderCertificateOrder();
     updateCategories();
+    renderCategoryOrder(preserveCategoryDraft, previousCategoryDraft);
     return true;
   }
 
@@ -1544,6 +1932,7 @@
     createModuleEditor();
     renderModuleEditor();
     initializeCertificateOrderControls();
+    initializeCategoryOrderControls();
     document.getElementById("cert-hours").addEventListener("input", updateHoursPreview);
     updateHoursPreview();
     document.getElementById("cert-category").addEventListener("blur", event => {

@@ -41,6 +41,7 @@ https://pedromartinsam.github.io/Portfolio_Pessoal-main/
 - Upload de imagens e galerias.
 - Gerenciamento de certificados.
 - Organização de certificados por módulos.
+- Ordenação manual das categorias de certificados.
 - Upload de imagens e arquivos PDF.
 - Integração com Supabase para persistência dos dados.
 
@@ -52,6 +53,11 @@ O projeto utiliza o Supabase para:
 - Supabase Auth para autenticação.
 - Supabase Storage para armazenamento de imagens e documentos.
 - Row Level Security (RLS) para controle de permissões de acesso.
+
+A ordenação independente das categorias usa a tabela `public.certificados_categorias_ordem`.
+Para habilitá-la, execute `supabase-certificados-categorias-ordem.sql` no SQL Editor do
+Supabase, substituindo o UUID de exemplo pelo mesmo UUID usado nas políticas do administrador.
+Essa migração não altera a ordem individual dos certificados.
 
 ## 📂 Estrutura do projeto
 
